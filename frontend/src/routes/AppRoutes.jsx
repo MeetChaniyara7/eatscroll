@@ -10,6 +10,7 @@ import Home from '../pages/general/Home';
 import Saved from '../pages/general/Saved';
 import Search from '../pages/general/Search';
 import UserProfile from '../pages/general/UserProfile';
+import Cart from '../pages/general/Cart';
 import NotFound from '../pages/general/NotFound';
 import BottomNav from '../components/BottomNav';
 import PartnerNav from '../components/PartnerNav';
@@ -52,6 +53,7 @@ const AllRoutes = () => {
                 <Route path="/feed" element={<ProtectedRoute role="user"><Home /><BottomNav /></ProtectedRoute>} />
                 <Route path="/search" element={<ProtectedRoute role="user"><Search /><BottomNav /></ProtectedRoute>} />
                 <Route path="/saved" element={<ProtectedRoute role="user"><Saved /><BottomNav /></ProtectedRoute>} />
+                <Route path="/cart" element={<ProtectedRoute role="user"><Cart /><BottomNav /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute role="user"><UserProfile /><BottomNav /></ProtectedRoute>} />
 
                 {/* food partner pages */}

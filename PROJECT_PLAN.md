@@ -163,7 +163,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Phase 5 — Real-world features
 **Result after this phase:** An actual food ordering platform, not just a reels clone.
 
-- [ ] **Cart:** add dish to cart, quantity, cart page (single restaurant per order)
+- [x] **Cart:** add dish to cart, quantity, cart page (single restaurant per order)
 - [ ] **Orders:** `Order` model, place order, order history for users
 - [ ] **Payments:** Razorpay test mode (create order, verify signature on backend)
 - [ ] **Partner orders page:** status flow Pending → Preparing → Out for delivery → Delivered
@@ -207,6 +207,11 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 5.1: Cart
+- What changed: New `CartContext` (React Context + `localStorage`, no backend): add to cart, change quantity, remove, empty, item count and total worked out from the items. **One restaurant per cart:** adding a dish from another restaurant asks first (`window.confirm`) and only replaces the cart if the user says OK. The cart is emptied when nobody (or a partner) is logged in, so it is cleared on logout. **Add to cart** button on reels (users only, dishes with a price). New **Cart** page (`/cart`) with − / + quantity, remove, total, empty cart. **Cart** link with a number badge in the bottom nav. `.visually-hidden` moved into the global `App.css` so every page can use it.
+- Files: `frontend/src/context/CartContext.jsx` (new), `frontend/src/pages/general/Cart.jsx` (new), `frontend/src/styles/cart.css` (new), `frontend/src/components/ReelItem.jsx`, `frontend/src/styles/reels.css`, `frontend/src/components/BottomNav.jsx`, `frontend/src/styles/bottom-nav.css`, `frontend/src/App.jsx`, `frontend/src/App.css`, `frontend/src/routes/AppRoutes.jsx`
+- Tested (Edge, phone size): add → toast + badge, add again → quantity 2, cart page lists dish, total = price × quantity, survives refresh, − to 0 → empty state and badge gone; dish from another restaurant → asks, Cancel keeps the old cart, OK replaces it; logout empties the cart. No console errors, lint clean.
 
 ### 2026-12-03 — Phase 4: wrap-up
 - Full browser regression test (31 checks, now including the comments drawer) passed after fixing one bug it found: on phones the new Comments button sat under the reel's text area and could not be tapped — the buttons now sit above it (`reels.css`, commit 36905d2).

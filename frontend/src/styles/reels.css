@@ -213,6 +213,13 @@
 .reel-btn:hover, .reel-btn:focus-visible { background: var(--color-accent-soft); color: #1c1917; }
 .reel-btn:active { transform: translateY(1px); }
 
+/* Visit store + Add to cart side by side */
+.reel-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* orange "Add to cart" button */
+.reel-btn--cart { border: none; font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; background: var(--color-accent); color: var(--color-on-accent); }
+.reel-btn--cart:hover, .reel-btn--cart:focus-visible { background: var(--color-accent-hover); color: var(--color-on-accent); }
+
 /* Right-side vertical actions (like, bookmark) */
 .reel-actions {
   position: absolute;

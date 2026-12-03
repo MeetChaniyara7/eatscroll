@@ -1,12 +1,14 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useCart } from '../context/CartContext'
 import Logo from './Logo'
 import '../styles/bottom-nav.css'
 
-// bottom navigation for users: Home, Search, Saved, Profile (logout is on the profile page)
+// bottom navigation for users: Home, Search, Cart, Saved, Profile (logout is on the profile page)
 const BottomNav = () => {
   const { account } = useAuth()
+  const { itemCount } = useCart()
 
   return (
     <nav className="bottom-nav" role="navigation" aria-label="Bottom">
@@ -33,6 +35,19 @@ const BottomNav = () => {
             </svg>
           </span>
           <span className="bottom-nav__label">Search</span>
+        </NavLink>
+
+        <NavLink to="/cart" className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}>
+          <span className="bottom-nav__icon" aria-hidden="true">
+            {/* shopping bag icon */}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 7h14l-1 13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 7z"/>
+              <path d="M9 7a3 3 0 0 1 6 0"/>
+            </svg>
+            {/* small number on the bag: how many dishes are in the cart */}
+            {itemCount > 0 && <span className="bottom-nav__badge">{itemCount}</span>}
+          </span>
+          <span className="bottom-nav__label">Cart{itemCount > 0 && <span className="visually-hidden"> ({itemCount} items)</span>}</span>
         </NavLink>
 
         <NavLink to="/saved" className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}>

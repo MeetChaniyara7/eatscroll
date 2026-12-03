@@ -1,7 +1,10 @@
 import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CommentsDrawer from './CommentsDrawer'
+import toast from 'react-hot-toast'
 import { recordView } from '../api/food'
+import { useAuth } from '../context/AuthContext'
+import { useCart } from '../context/CartContext'
 
 // a view is counted after this many seconds of watching
 const SECONDS_FOR_A_VIEW = 3
@@ -26,6 +29,17 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
   const lastTapTime = useRef(0)
   const singleTapTimer = useRef(null)
   const hasCountedView = useRef(false) // count only one view per reel
+
+  const { role } = useAuth()
+  const { addToCart } = useCart()
+
+  // only users can order, and only dishes that have a price
+  const canAddToCart = role === "user" && item.price != null && item.foodPartner
+
+  const handleAddToCart = () => {
+    const added = addToCart(item)
+    if (added) toast.success(item.name + " added to cart")
+  }
 
   // one tap = mute / unmute, two quick taps = like
   const handleVideoTap = () => {
@@ -184,9 +198,14 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
             </button>
           )}
 
-          {item.foodPartner && (
-            <Link className="reel-btn" to={"/food-partner/" + item.foodPartner._id} aria-label={"Visit " + item.foodPartner.name}>Visit store</Link>
-          )}
+          <div className="reel-buttons">
+            {item.foodPartner && (
+              <Link className="reel-btn" to={"/food-partner/" + item.foodPartner._id} aria-label={"Visit " + item.foodPartner.name}>Visit store</Link>
+            )}
+            {canAddToCart && (
+              <button type="button" className="reel-btn reel-btn--cart" onClick={handleAddToCart}>Add to cart</button>
+            )}
+          </div>
         </div>
       </div>
 
