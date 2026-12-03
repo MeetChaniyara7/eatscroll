@@ -9,6 +9,7 @@ import FoodGrid from '../../components/FoodGrid'
 import ReelViewer from '../../components/ReelViewer'
 import EmptyState from '../../components/EmptyState'
 import PasswordInput from '../../components/PasswordInput'
+import VerifyEmailBanner from '../../components/VerifyEmailBanner'
 import '../../styles/user-profile.css'
 import '../../styles/skeleton.css'
 
@@ -99,6 +100,8 @@ const UserProfile = () => {
 
   return (
     <main className="user-profile">
+      <VerifyEmailBanner />
+
       <section className="user-card">
         {/* photo: click to choose a new one */}
         <button type="button" className="user-avatar" onClick={() => fileInputRef.current.click()} aria-label="Change profile photo" disabled={isUploading}>

@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext'
 import EmptyState from '../../components/EmptyState'
 import EditFoodModal from '../../components/EditFoodModal'
 import DishStatsChart from '../../components/DishStatsChart'
+import VerifyEmailBanner from '../../components/VerifyEmailBanner'
 import '../../styles/dashboard.css'
 import '../../styles/skeleton.css'
 
@@ -66,6 +67,8 @@ const Dashboard = () => {
         </div>
         <Link to="/create-food" className="btn btn-primary">+ Upload dish</Link>
       </header>
+
+      <VerifyEmailBanner />
 
       {!isLoading && foods.length > 0 && (
         <section className="dashboard-section" aria-labelledby="analytics-title">

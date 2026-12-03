@@ -111,7 +111,8 @@ async function seed() {
     await userModel.create({
         fullName: "Demo User",
         email: DEMO_USER_EMAIL,
-        password: hashedPassword
+        password: hashedPassword,
+        isEmailVerified: true // demo accounts don't need to verify their email
     })
 
     const foodPartner = await foodPartnerModel.create({
@@ -122,7 +123,8 @@ async function seed() {
         // somewhere in central Bengaluru, so the demo store shows up on "Near me"
         location: { type: "Point", coordinates: [ 77.5946, 12.9716 ] },
         email: DEMO_PARTNER_EMAIL,
-        password: hashedPassword
+        password: hashedPassword,
+        isEmailVerified: true // demo accounts don't need to verify their email
     })
 
     // 3. create demo dishes for the food partner

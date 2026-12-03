@@ -2,6 +2,8 @@ const userModel = require("../models/user.model")
 const foodPartnerModel = require("../models/foodpartner.model")
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { sendEmail, buttonEmail } = require('../services/email.service');
+const { makeEmailToken, hashEmailToken } = require('../utils/token.utils');
 
 
 // same cookie settings for every login / register / logout
@@ -10,6 +12,42 @@ const cookieOptions = {
     sameSite: "lax", // cookie is not sent from other websites (protects against CSRF)
     secure: process.env.NODE_ENV === "production", // only send over https in production
     maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days, same as the token
+}
+
+// how long the emailed links keep working
+const VERIFY_LINK_HOURS = 24
+const RESET_LINK_MINUTES = 30
+
+// "user" -> userModel, "partner" -> foodPartnerModel (anything else -> null)
+function getModelForRole(role) {
+    if (role === "user") return userModel
+    if (role === "partner") return foodPartnerModel
+    return null
+}
+
+// the Ethereal preview link is handy while developing, but is never sent to the browser in production
+function devPreview(previewUrl) {
+    return process.env.NODE_ENV === "production" ? undefined : previewUrl
+}
+
+// email a "verify your email" link to a user or partner (link works for 24 hours)
+async function sendVerificationEmail(account, role) {
+
+    const { token, hashedToken } = makeEmailToken()
+
+    account.emailVerifyToken = hashedToken
+    account.emailVerifyExpires = Date.now() + VERIFY_LINK_HOURS * 60 * 60 * 1000
+    await account.save()
+
+    const link = (process.env.CLIENT_URL || "http://localhost:5173") + "/verify-email?token=" + token + "&role=" + role
+    const name = account.fullName || account.name
+
+    return sendEmail({
+        to: account.email,
+        subject: "Verify your eatscroll email",
+        text: "Hi " + name + ", verify your email by opening this link (it works for 24 hours): " + link,
+        html: buttonEmail("Hi " + name + " 👋", "Please confirm this is your email address. The link works for 24 hours.", "Verify email", link)
+    })
 }
 
 // create a token that remembers who logged in and if they are a "user" or a "partner"
@@ -65,12 +103,16 @@ async function registerUser(req, res) {
 
     res.cookie("token", token, cookieOptions)
 
+    // send the "verify your email" email in the background (registration doesn't wait for it)
+    sendVerificationEmail(user, "user").catch((err) => console.log("Could not send verification email:", err.message))
+
     res.status(201).json({
         message: "User registered successfully",
         user: {
             _id: user._id,
             email: user.email,
-            fullName: user.fullName
+            fullName: user.fullName,
+            isEmailVerified: false
         }
     })
 
@@ -114,7 +156,8 @@ async function loginUser(req, res) {
             _id: user._id,
             email: user.email,
             fullName: user.fullName,
-            avatar: user.avatar
+            avatar: user.avatar,
+            isEmailVerified: user.isEmailVerified
         }
     })
 }
@@ -174,6 +217,9 @@ async function registerFoodPartner(req, res) {
 
     res.cookie("token", token, cookieOptions)
 
+    // send the "verify your email" email in the background (registration doesn't wait for it)
+    sendVerificationEmail(foodPartner, "partner").catch((err) => console.log("Could not send verification email:", err.message))
+
     res.status(201).json({
         message: "Food partner registered successfully",
         foodPartner: {
@@ -182,7 +228,8 @@ async function registerFoodPartner(req, res) {
             name: foodPartner.name,
             address: foodPartner.address,
             contactName: foodPartner.contactName,
-            phone: foodPartner.phone
+            phone: foodPartner.phone,
+            isEmailVerified: false
         }
     })
 
@@ -226,7 +273,8 @@ async function loginFoodPartner(req, res) {
             _id: foodPartner._id,
             email: foodPartner.email,
             name: foodPartner.name,
-            avatar: foodPartner.avatar
+            avatar: foodPartner.avatar,
+            isEmailVerified: foodPartner.isEmailVerified
         }
     })
 }
@@ -281,8 +329,145 @@ async function getMe(req, res) {
     })
 }
 
+// logged-in user or partner: send the verification email again
+async function resendVerification(req, res) {
+
+    if (req.account.isEmailVerified) {
+        return res.status(400).json({ message: "Your email is already verified" });
+    }
+
+    let previewUrl;
+    try {
+        previewUrl = await sendVerificationEmail(req.account, req.role)
+    } catch (err) {
+        console.log("Could not send verification email:", err.message)
+        return res.status(502).json({ message: "Could not send the email, please try again" });
+    }
+
+    res.status(200).json({
+        message: "Verification email sent to " + req.account.email,
+        emailPreviewUrl: devPreview(previewUrl)
+    });
+}
+
+
+// the link from the email was opened
+// body: { token, role }
+async function verifyEmail(req, res) {
+
+    const { token, role } = req.body;
+    const Model = getModelForRole(role)
+
+    if (!token || !Model) {
+        return res.status(400).json({ message: "This link is not valid" });
+    }
+
+    // find the account with this token hash whose link has not expired yet
+    const account = await Model.findOne({
+        emailVerifyToken: hashEmailToken(token),
+        emailVerifyExpires: { $gt: Date.now() }
+    })
+
+    if (!account) {
+        return res.status(400).json({ message: "This link is not valid or has expired. Please ask for a new one." });
+    }
+
+    account.isEmailVerified = true
+    account.emailVerifyToken = undefined // the link can't be used again
+    account.emailVerifyExpires = undefined
+    await account.save()
+
+    res.status(200).json({ message: "Email verified, thank you!" });
+}
+
+
+// "Forgot password?": email a reset link (works for 30 minutes)
+// body: { email, role }
+async function forgotPassword(req, res) {
+
+    const { email, role } = req.body;
+    const Model = getModelForRole(role)
+
+    if (!email || !email.includes("@") || !Model) {
+        return res.status(400).json({ message: "Please enter a valid email" });
+    }
+
+    // the same answer whether the account exists or not,
+    // so nobody can use this form to find out who has an account
+    const message = "If an account with that email exists, we've sent a link to reset the password."
+
+    const account = await Model.findOne({ email })
+
+    if (!account) {
+        return res.status(200).json({ message });
+    }
+
+    const { token, hashedToken } = makeEmailToken()
+    account.resetPasswordToken = hashedToken
+    account.resetPasswordExpires = Date.now() + RESET_LINK_MINUTES * 60 * 1000
+    await account.save()
+
+    const link = (process.env.CLIENT_URL || "http://localhost:5173") + "/reset-password?token=" + token + "&role=" + role
+
+    let previewUrl;
+    try {
+        previewUrl = await sendEmail({
+            to: account.email,
+            subject: "Reset your eatscroll password",
+            text: "Reset your password by opening this link (it works for 30 minutes): " + link + " . If you didn't ask for this, you can ignore this email.",
+            html: buttonEmail("Reset your password", "Someone (hopefully you) asked to reset your password. The link works for 30 minutes. If it wasn't you, you can ignore this email.", "Choose a new password", link)
+        })
+    } catch (err) {
+        console.log("Could not send reset email:", err.message)
+        return res.status(502).json({ message: "Could not send the email, please try again" });
+    }
+
+    res.status(200).json({
+        message,
+        emailPreviewUrl: devPreview(previewUrl)
+    });
+}
+
+
+// the reset link was opened and a new password was typed
+// body: { token, role, password }
+async function resetPassword(req, res) {
+
+    const { token, role, password } = req.body;
+    const Model = getModelForRole(role)
+
+    if (!token || !Model) {
+        return res.status(400).json({ message: "This link is not valid" });
+    }
+
+    if (!password || password.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+    }
+
+    const account = await Model.findOne({
+        resetPasswordToken: hashEmailToken(token),
+        resetPasswordExpires: { $gt: Date.now() }
+    })
+
+    if (!account) {
+        return res.status(400).json({ message: "This link is not valid or has expired. Please ask for a new one." });
+    }
+
+    account.password = await bcrypt.hash(password, 10)
+    account.resetPasswordToken = undefined // the link can't be used again
+    account.resetPasswordExpires = undefined
+    account.isEmailVerified = true // they opened a link sent to this email, so the email is theirs
+    await account.save()
+
+    res.status(200).json({ message: "Password changed. You can log in now." });
+}
+
 module.exports = {
     getMe,
+    resendVerification,
+    verifyEmail,
+    forgotPassword,
+    resetPassword,
     registerUser,
     loginUser,
     logoutUser,

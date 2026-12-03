@@ -195,3 +195,20 @@ form.auth-form { display: flex; flex-direction: column; gap: var(--space-4); }
 @media (max-width: 420px) {
   .two-col { flex-direction: column; }
 }
+
+/* success box (e.g. "We've sent you a link") */
+.auth-message {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.auth-message p { margin: 0; }
+.auth-message a { font-weight: 600; color: var(--color-accent); }
+
+/* "Forgot password?" link under the password field */
+.auth-forgot { align-self: flex-end; font-size: .85rem; font-weight: 600; color: var(--color-accent); margin-top: calc(-1 * var(--space-2)); }

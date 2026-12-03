@@ -20,7 +20,18 @@ const userSchema = new mongoose.Schema({
     },
     avatarFileId: {
         type: String
-    }
+    },
+    // email verification and password reset (see auth.controller.js)
+    // we save only a HASH of each token, and when it stops working
+    // select: false = never sent back from the database unless a query asks for it
+    isEmailVerified: {
+        type: Boolean,
+        default: false
+    },
+    emailVerifyToken: { type: String, select: false },
+    emailVerifyExpires: { type: Date, select: false },
+    resetPasswordToken: { type: String, select: false },
+    resetPasswordExpires: { type: Date, select: false }
 },
     {
         timestamps: true

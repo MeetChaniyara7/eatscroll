@@ -22,3 +22,13 @@ export const loginFoodPartner = (email, password) =>
     client.post("/api/auth/food-partner/login", { email, password })
 
 export const logoutFoodPartner = () => client.post("/api/auth/food-partner/logout")
+
+
+// email verification and forgot password (role is "user" or "partner")
+export const resendVerification = () => client.post("/api/auth/send-verification")
+
+export const verifyEmail = (token, role) => client.post("/api/auth/verify-email", { token, role })
+
+export const forgotPassword = (email, role) => client.post("/api/auth/forgot-password", { email, role })
+
+export const resetPassword = (token, role, password) => client.post("/api/auth/reset-password", { token, role, password })

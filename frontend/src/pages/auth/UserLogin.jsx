@@ -69,6 +69,7 @@ const UserLogin = () => {
             <PasswordInput placeholder="••••••••" autoComplete="current-password" hasError={!!fieldErrors.password} />
             {fieldErrors.password && <p className="field-error">{fieldErrors.password}</p>}
           </div>
+          <Link to="/forgot-password" className="auth-forgot">Forgot password?</Link>
           {error && <p className="error-text" role="alert">{error}</p>}
           <button className="auth-submit" type="submit" disabled={isSubmitting}>
             {isSubmitting && <span className="spinner" aria-hidden="true" />}

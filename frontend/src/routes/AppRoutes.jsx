@@ -5,6 +5,9 @@ import ChooseRegister from '../pages/auth/ChooseRegister';
 import UserLogin from '../pages/auth/UserLogin';
 import FoodPartnerRegister from '../pages/auth/FoodPartnerRegister';
 import FoodPartnerLogin from '../pages/auth/FoodPartnerLogin';
+import ForgotPassword from '../pages/auth/ForgotPassword';
+import ResetPassword from '../pages/auth/ResetPassword';
+import VerifyEmail from '../pages/auth/VerifyEmail';
 import Landing from '../pages/general/Landing';
 import Home from '../pages/general/Home';
 import Saved from '../pages/general/Saved';
@@ -51,6 +54,12 @@ const AllRoutes = () => {
                 <Route path="/user/login" element={<GuestRoute><UserLogin /></GuestRoute>} />
                 <Route path="/food-partner/register" element={<GuestRoute><FoodPartnerRegister /></GuestRoute>} />
                 <Route path="/food-partner/login" element={<GuestRoute><FoodPartnerLogin /></GuestRoute>} />
+
+                <Route path="/forgot-password" element={<GuestRoute><ForgotPassword /></GuestRoute>} />
+                <Route path="/reset-password" element={<GuestRoute><ResetPassword /></GuestRoute>} />
+
+                {/* opened from the email: works logged in or not */}
+                <Route path="/verify-email" element={<VerifyEmail />} />
 
                 {/* user pages */}
                 <Route path="/feed" element={<ProtectedRoute role="user"><Home /><BottomNav /></ProtectedRoute>} />

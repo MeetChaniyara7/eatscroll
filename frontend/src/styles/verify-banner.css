@@ -1,0 +1,17 @@
+@import './theme.css';
+@import './buttons.css';
+
+.verify-banner {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.verify-banner p { margin: 0; overflow-wrap: anywhere; }
+
+.verify-banner__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.verify-banner__actions a { font-weight: 600; color: var(--color-accent); }
