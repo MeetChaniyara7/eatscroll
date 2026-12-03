@@ -1,0 +1,21 @@
+@import './theme.css';
+
+.stars { display: inline-flex; gap: 1px; color: var(--color-border); line-height: 1; }
+.stars .is-filled { color: var(--color-save); }
+
+/* bigger stars you can tap to rate */
+.stars--input { gap: var(--space-1); }
+
+.stars--input button {
+  background: none;
+  border: none;
+  padding: 2px;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--color-border);
+  cursor: pointer;
+  transition: transform var(--transition-base), color var(--transition-base);
+}
+
+.stars--input button.is-filled { color: var(--color-save); }
+.stars--input button:hover { transform: scale(1.15); }

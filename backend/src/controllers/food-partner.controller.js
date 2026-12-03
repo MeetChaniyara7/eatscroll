@@ -25,11 +25,18 @@ async function getFoodPartnerById(req, res) {
     // add up likes and saves of all dishes for the profile stats
     let totalLikes = 0;
     let totalSaves = 0;
+    let totalStars = 0;    // every rating of every dish added together
+    let ratingsCount = 0;
 
     foodItemsByFoodPartner.forEach((food) => {
         totalLikes += food.likeCount;
         totalSaves += food.savesCount;
+        totalStars += (food.averageRating || 0) * (food.ratingsCount || 0);
+        ratingsCount += food.ratingsCount || 0;
     })
+
+    // restaurant rating = average of all ratings of all its dishes (e.g. 4.3)
+    const averageRating = ratingsCount > 0 ? Math.round((totalStars / ratingsCount) * 10) / 10 : 0;
 
     // if a user is logged in (optional login), check if they follow this restaurant
     let isFollowing = false;
@@ -46,6 +53,8 @@ async function getFoodPartnerById(req, res) {
             totalMeals: foodItemsByFoodPartner.length,
             totalLikes: totalLikes,
             totalSaves: totalSaves,
+            averageRating: averageRating,
+            ratingsCount: ratingsCount,
             isFollowing: isFollowing
         }
 

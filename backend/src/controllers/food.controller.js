@@ -5,6 +5,7 @@ const storageService = require('../services/storage.service');
 const likeModel = require("../models/likes.model")
 const saveModel = require("../models/save.model")
 const commentModel = require("../models/comment.model")
+const reviewModel = require("../models/review.model")
 const followModel = require("../models/follow.model")
 const { v4: uuid } = require("uuid")
 const { addLikedAndSaved } = require("../utils/food.utils")
@@ -421,6 +422,7 @@ async function deleteFood(req, res) {
     await likeModel.deleteMany({ food: food._id })
     await saveModel.deleteMany({ food: food._id })
     await commentModel.deleteMany({ food: food._id })
+    await reviewModel.deleteMany({ food: food._id })
     await foodModel.deleteOne({ _id: food._id })
 
     res.status(200).json({

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CommentsDrawer from './CommentsDrawer'
+import ReviewsDrawer from './ReviewsDrawer'
 import toast from 'react-hot-toast'
 import { recordView } from '../api/food'
 import { useAuth } from '../context/AuthContext'
@@ -25,6 +26,9 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
   const [ isExpanded, setIsExpanded ] = useState(false)   // full description shown?
   const [ isCommentsOpen, setIsCommentsOpen ] = useState(false)
   const [ commentsCount, setCommentsCount ] = useState(item.commentsCount ?? 0)
+  const [ isReviewsOpen, setIsReviewsOpen ] = useState(false)
+  // average stars + how many ratings (changes when the user rates in the reviews panel)
+  const [ rating, setRating ] = useState({ averageRating: item.averageRating ?? 0, ratingsCount: item.ratingsCount ?? 0 })
 
   const lastTapTime = useRef(0)
   const singleTapTimer = useRef(null)
@@ -185,7 +189,13 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
             {item.price != null && <span className="reel-price">₹{item.price}</span>}
           </div>
 
-          {item.category && <span className="reel-category">{item.category}</span>}
+          <div className="reel-tags-row">
+            {item.category && <span className="reel-category">{item.category}</span>}
+            {/* "★ 4.3 (12)" opens the ratings & reviews panel */}
+            <button type="button" className="reel-rating" onClick={() => setIsReviewsOpen(true)} aria-label={rating.ratingsCount > 0 ? "Rated " + rating.averageRating + " out of 5, see reviews" : "Rate this dish"}>
+              ★ {rating.ratingsCount > 0 ? rating.averageRating.toFixed(1) + " (" + rating.ratingsCount + ")" : "Rate"}
+            </button>
+          </div>
 
           {item.description && (
             <p className={`reel-description ${isExpanded ? 'is-expanded' : ''}`}>
@@ -214,6 +224,14 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
           foodId={item._id}
           onClose={() => setIsCommentsOpen(false)}
           onCountChange={(change) => setCommentsCount((count) => count + change)}
+        />
+      )}
+
+      {isReviewsOpen && (
+        <ReviewsDrawer
+          foodId={item._id}
+          onClose={() => setIsReviewsOpen(false)}
+          onRatingChange={setRating}
         />
       )}
 

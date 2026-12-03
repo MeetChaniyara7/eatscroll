@@ -169,7 +169,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Partner orders page:** status flow Pending → Preparing → Out for delivery → Delivered
 - [x] **Real-time notifications (Socket.io):** new order, order status updates, likes/comments
 - [x] **Location:** partner location with `2dsphere` index; "Restaurants near me"
-- [ ] **Ratings & reviews:** per dish/restaurant, average rating shown
+- [x] **Ratings & reviews:** per dish/restaurant, average rating shown
 - [ ] **Forgot password + email verification:** Nodemailer + time-limited tokens
 - [ ] **Google OAuth login**
 - [ ] **Admin panel:** approve partners, handle reported videos, ban users
@@ -207,6 +207,12 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 5.7: Ratings & reviews
+- What changed: New `review.model.js` (user, food, rating 1–5, optional text up to 300 chars; **unique user + food** = one review per user per dish). Foods store `averageRating` and `ratingsCount`, worked out again with a `$group` aggregation every time a review is added, changed or deleted (rounded to 1 decimal). New `review.controller.js`: `getReviews` (public, + your own review when logged in), `saveReview` (upsert: posting again updates your review), `deleteReview`. Store page API returns the **restaurant rating** (average of all ratings of all its dishes, weighted by count). Deleting a dish also deletes its reviews. Frontend: `api/review.js`, reusable `StarRating` (shows stars, or lets you pick 1–5 with buttons), `ReviewsDrawer` (same sliding panel as comments: big average, star picker + text, Post / Update / Delete, list of reviews; your own review is pre-filled), **★ 4.3 (12)** / **★ Rate** chip on every reel, **★ 4.3 · 12 ratings** on the store page.
+- New endpoints: `GET /api/reviews/:foodId` (public), `POST /api/reviews/:foodId` (user), `DELETE /api/reviews/:foodId` (user). Changed: foods include `averageRating` + `ratingsCount`; `GET /api/food-partner/:id` includes `averageRating` + `ratingsCount`.
+- Files: `backend/src/models/review.model.js` (new), `backend/src/controllers/review.controller.js` (new), `backend/src/routes/review.routes.js` (new), `backend/src/app.js`, `backend/src/models/food.model.js`, `backend/src/controllers/food.controller.js`, `backend/src/controllers/food-partner.controller.js`, `frontend/src/api/review.js` (new), `frontend/src/components/StarRating.jsx` (new), `frontend/src/components/ReviewsDrawer.jsx` (new), `frontend/src/styles/star-rating.css` (new), `frontend/src/styles/reviews-drawer.css` (new), `frontend/src/components/ReelItem.jsx`, `frontend/src/styles/reels.css`, `frontend/src/pages/food-partner/Profile.jsx`, `frontend/src/styles/profile.css`
+- Tested: curl 16/16 (guest list, rating 0 and 3.5 refused, 5 → avg 5, second user 4 → 4.5, update to 2 keeps 2 reviews → 3, third user → 3.7, your review returned, food and store show 3.7 (3), partner blocked, too long, missing dish, delete → 4.5, delete again 404, all deleted → 0). Browser 14/14 (chip "Rate", no stars → message, post 4 → 4.0 + listed, update to 5 keeps 1 review, chip updates, form pre-filled on reopen, store shows "★ 5.0 · 1 rating", delete → back to "Rate"). Lint clean.
 
 ### 2026-12-03 — Phase 5.6: Location + "Restaurants near me"
 - What changed: Food partners have a `location` (GeoJSON Point, `[longitude, latitude]`) with a **`2dsphere` index**. New `updatePartnerLocation` (checks the numbers are on the map) and `getNearbyPartners` (`$geoNear` aggregation: closest first, distance in metres, radius default 10 km / max 50 km, at most 30 results, only public fields). Frontend: `utils/getCurrentPosition.js` (browser geolocation wrapped in a promise, friendly message if blocked), new **Restaurants near me** page (`/nearby`, users) with 5 / 10 / 25 km choice (remembers the position, so changing the distance doesn't ask again), cards with photo, address and distance ("1.3 km"), linking to the store; **📍 Restaurants near me** link on the Search page; store owners get a **Use my current location** button in the About tab of their store page. Demo partner gets a Bengaluru location in `seed.js`.

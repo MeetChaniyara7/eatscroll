@@ -148,6 +148,10 @@ const Profile = () => {
                     <div className="profile-info">
                         <h1 className="profile-business">{profile.name}</h1>
                         <p className="profile-address">📍 {profile.address}</p>
+                        {/* restaurant rating = average of all ratings of its dishes */}
+                        {profile.ratingsCount > 0 && (
+                            <p className="profile-rating">★ {profile.averageRating.toFixed(1)} <span>· {profile.ratingsCount} {profile.ratingsCount === 1 ? "rating" : "ratings"}</span></p>
+                        )}
                     </div>
 
                     {role === "user" && (

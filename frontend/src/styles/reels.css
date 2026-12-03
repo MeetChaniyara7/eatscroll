@@ -418,3 +418,22 @@
   .feed-tabs { left: calc(50% + var(--sidebar-width) / 2); }
   .home-feed .reel-top { padding-top: 56px; }
 }
+
+/* category chip + rating chip on one line */
+.reel-tags-row { display: flex; align-items: center; gap: var(--space-2); }
+
+/* "★ 4.3 (12)" button: opens ratings & reviews */
+.reel-rating {
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: rgba(255,255,255,.18);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  cursor: pointer;
+}
+
+.reel-rating:hover, .reel-rating:focus-visible { background: rgba(255,255,255,.3); }

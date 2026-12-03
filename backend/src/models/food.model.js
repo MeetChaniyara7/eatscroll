@@ -50,6 +50,16 @@ const foodSchema = new mongoose.Schema({
     commentsCount: {
         type: Number,
         default: 0
+    },
+    // average of all star ratings (0 = not rated yet) and how many ratings there are
+    // worked out again every time a review is added, changed or deleted (review.controller.js)
+    averageRating: {
+        type: Number,
+        default: 0
+    },
+    ratingsCount: {
+        type: Number,
+        default: 0
     }
 }, {
     timestamps: true

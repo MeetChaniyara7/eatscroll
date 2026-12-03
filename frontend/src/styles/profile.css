@@ -259,3 +259,7 @@
 
 /* owner: "Use my current location" button in the About tab */
 .profile-location-button { justify-self: start; margin-top: var(--space-2); }
+
+/* "★ 4.3 · 12 ratings" under the store address */
+.profile-rating { margin: var(--space-1) 0 0; font-weight: 700; }
+.profile-rating span { font-weight: 400; color: var(--color-text-secondary); }
