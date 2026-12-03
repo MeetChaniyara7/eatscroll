@@ -10,6 +10,8 @@ const foodPartnerModel = require('./src/models/foodpartner.model');
 const foodModel = require('./src/models/food.model');
 const likeModel = require('./src/models/likes.model');
 const saveModel = require('./src/models/save.model');
+const commentModel = require('./src/models/comment.model');
+const followModel = require('./src/models/follow.model');
 
 
 const DEMO_PASSWORD = "demo1234";
@@ -86,10 +88,19 @@ async function seed() {
     if (oldUser) {
         await likeModel.deleteMany({ user: oldUser._id })
         await saveModel.deleteMany({ user: oldUser._id })
+        await commentModel.deleteMany({ user: oldUser._id })
+        await followModel.deleteMany({ user: oldUser._id })
         await userModel.deleteOne({ _id: oldUser._id })
     }
 
     if (oldPartner) {
+        // remove everything attached to the demo dishes, then the dishes
+        const oldFoods = await foodModel.find({ foodPartner: oldPartner._id })
+        const oldFoodIds = oldFoods.map((food) => food._id)
+        await likeModel.deleteMany({ food: { $in: oldFoodIds } })
+        await saveModel.deleteMany({ food: { $in: oldFoodIds } })
+        await commentModel.deleteMany({ food: { $in: oldFoodIds } })
+        await followModel.deleteMany({ foodPartner: oldPartner._id })
         await foodModel.deleteMany({ foodPartner: oldPartner._id })
         await foodPartnerModel.deleteOne({ _id: oldPartner._id })
     }

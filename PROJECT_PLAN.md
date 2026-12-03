@@ -2,7 +2,7 @@
 
 This file tracks **what we plan to change** (phases) and **what has actually been changed** (change log).
 
-**Status:** 🟢 Phase 3 done — next: Phase 4 (Core features)
+**Status:** 🟢 Phase 4 done — next: Phase 5 (Real-world features)
 **Last updated:** 2026-12-03
 
 **How to use this file**
@@ -52,7 +52,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 | 1 | Bug fixes & security | Make the existing app correct and safe | ✅ Done |
 | 2 | Frontend foundation | Shared API client, auth context, protected routes, toasts | ✅ Done |
 | 3 | UI redesign | Make it look like a real product | ✅ Done |
-| 4 | Core features | Comments, dashboard, search, infinite scroll, profiles, follow | ⬜ Not started |
+| 4 | Core features | Comments, dashboard, search, infinite scroll, profiles, follow | ✅ Done |
 | 5 | Real-world features | Ordering + payments, notifications, geo-search, reviews | ⬜ Not started |
 | 6 | Engineering quality | Security hardening, tests, API docs, code structure | ⬜ Not started |
 | 7 | Deployment & presentation | Live demo, CI, README, resume-ready | ⬜ Not started |
@@ -208,6 +208,11 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
 
+### 2026-12-03 — Phase 4: wrap-up
+- Full browser regression test (31 checks, now including the comments drawer) passed after fixing one bug it found: on phones the new Comments button sat under the reel's text area and could not be tapped — the buttons now sit above it (, commit 36905d2).
+-  now also removes demo comments, follows and anything attached to the demo dishes before re-creating them.
+- Test data cleaned up: two test accounts deleted, the one test view on your own "sushi" dish reset to 0, all test images deleted from ImageKit, demo data re-seeded.
+- Files: , , 
 ### 2026-12-03 — Phase 4.9: View tracking + Trending
 - What changed: New `addView` controller (`$inc` so views sent at the same moment are all counted). Feed accepts `?feed=trending`: most viewed first, top 30 in one go (`nextCursor: null`, because cursor pages only work when sorting by `_id`). Frontend: `recordView()` API; `ReelItem` counts **one view per reel after 3 seconds of playback** (built into the reel, so it works on every page that shows reels); third feed tab **Trending**.
 - New endpoint: `POST /api/food/:id/view` (user). Changed: `GET /api/food?feed=trending`.
