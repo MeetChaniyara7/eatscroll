@@ -5,12 +5,14 @@ import { useAuth } from '../context/AuthContext'
 // the home page of each role
 const homeFor = {
     user: "/feed",
-    partner: "/dashboard"
+    partner: "/dashboard",
+    admin: "/admin"
 }
 
 // wraps pages that need a login
 // <ProtectedRoute role="user"> -> only users can see it
 // <ProtectedRoute role="partner"> -> only food partners can see it
+// <ProtectedRoute role="admin"> -> only admins can see it
 const ProtectedRoute = ({ role: allowedRole, children }) => {
     const { account, role, loading } = useAuth()
 

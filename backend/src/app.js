@@ -8,6 +8,7 @@ const commentRoutes = require('./routes/comment.routes');
 const userRoutes = require('./routes/user.routes');
 const orderRoutes = require('./routes/order.routes');
 const reviewRoutes = require('./routes/review.routes');
+const adminRoutes = require('./routes/admin.routes');
 const cors = require('cors');
 const { notFoundMiddleware, errorMiddleware } = require('./middlewares/error.middleware');
 
@@ -30,6 +31,7 @@ app.use('/api/comments', commentRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/admin', adminRoutes);
 
 // these two must stay at the end, after all routes
 app.use(notFoundMiddleware);

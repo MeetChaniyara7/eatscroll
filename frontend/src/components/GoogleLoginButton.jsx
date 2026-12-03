@@ -37,9 +37,10 @@ const GoogleLoginButton = () => {
     const handleCredential = async (response) => {
       try {
         const result = await googleLoginUser(response.credential)
-        login(result.data.user, "user")
+        const role = result.data.role || "user" // an admin can also sign in with Google
+        login(result.data.user, role)
         toast.success("Welcome, " + result.data.user.fullName + "!")
-        navigate("/feed")
+        navigate(role === "admin" ? "/admin" : "/feed")
       } catch (err) {
         toast.error(getErrorMessage(err))
       }

@@ -154,12 +154,21 @@ async function loginUser(req, res) {
         })
     }
 
-    const token = createToken(user._id, "user")
+    if (user.isBanned) {
+        return res.status(403).json({
+            message: "Your account has been banned"
+        })
+    }
+
+    // admins log in on the same page, but get the "admin" role
+    const role = user.role === "admin" ? "admin" : "user"
+    const token = createToken(user._id, role)
 
     res.cookie("token", token, cookieOptions)
 
     res.status(200).json({
         message: "User logged in successfully",
+        role: role,
         user: {
             _id: user._id,
             email: user.email,
@@ -231,12 +240,18 @@ async function googleLoginUser(req, res) {
         }
     }
 
-    const token = createToken(user._id, "user")
+    if (user.isBanned) {
+        return res.status(403).json({ message: "Your account has been banned" });
+    }
+
+    const role = user.role === "admin" ? "admin" : "user"
+    const token = createToken(user._id, role)
 
     res.cookie("token", token, cookieOptions)
 
     res.status(200).json({
         message: "User logged in successfully",
+        role: role,
         user: {
             _id: user._id,
             email: user.email,
@@ -314,7 +329,8 @@ async function registerFoodPartner(req, res) {
             address: foodPartner.address,
             contactName: foodPartner.contactName,
             phone: foodPartner.phone,
-            isEmailVerified: false
+            isEmailVerified: false,
+            isApproved: false
         }
     })
 
@@ -359,7 +375,8 @@ async function loginFoodPartner(req, res) {
             email: foodPartner.email,
             name: foodPartner.name,
             avatar: foodPartner.avatar,
-            isEmailVerified: foodPartner.isEmailVerified
+            isEmailVerified: foodPartner.isEmailVerified,
+            isApproved: foodPartner.isApproved
         }
     })
 }
@@ -395,7 +412,7 @@ async function getMe(req, res) {
     // look in the right collection depending on the role, never send the password
     let account = null;
 
-    if (decoded.role === "user") {
+    if (decoded.role === "user" || decoded.role === "admin") {
         account = await userModel.findById(decoded.id).select("-password -avatarFileId")
     } else if (decoded.role === "partner") {
         account = await foodPartnerModel.findById(decoded.id).select("-password -avatarFileId -coverFileId")
@@ -404,6 +421,13 @@ async function getMe(req, res) {
     if (!account) {
         return res.status(401).json({
             message: "Account not found, please login again"
+        })
+    }
+
+    if (account.isBanned) {
+        res.clearCookie("token", cookieOptions);
+        return res.status(403).json({
+            message: "Your account has been banned"
         })
     }
 

@@ -12,7 +12,8 @@ const GuestRoute = ({ children }) => {
     }
 
     if (account) {
-        return <Navigate to={role === "partner" ? "/dashboard" : "/feed"} replace />
+        const homeFor = { user: "/feed", partner: "/dashboard", admin: "/admin" }
+        return <Navigate to={homeFor[ role ] || "/feed"} replace />
     }
 
     return children

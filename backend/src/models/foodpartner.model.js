@@ -43,6 +43,11 @@ const foodPartnerSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
+    // new restaurants must be approved by an admin before they can upload videos
+    isApproved: {
+        type: Boolean,
+        default: false
+    },
     // where the restaurant is, in MongoDB's "GeoJSON Point" format
     // careful: coordinates are [ longitude, latitude ] (longitude first!)
     location: {

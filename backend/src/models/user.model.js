@@ -19,6 +19,17 @@ const userSchema = new mongoose.Schema({
     googleId: {
         type: String
     },
+    // "admin" can open the admin page (there is no sign-up for admins: use make-admin.js)
+    role: {
+        type: String,
+        enum: [ "user", "admin" ],
+        default: "user"
+    },
+    // banned users can't log in or use the app
+    isBanned: {
+        type: Boolean,
+        default: false
+    },
     // profile photo (link on ImageKit) and its id, so the old photo can be deleted when it changes
     avatar: {
         type: String

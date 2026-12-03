@@ -81,6 +81,13 @@ async function authUserMiddleware(req, res, next) {
         })
     }
 
+    // an admin banned this user
+    if (user.isBanned) {
+        return res.status(403).json({
+            message: "Your account has been banned"
+        })
+    }
+
     req.user = user
 
     next()
@@ -97,12 +104,54 @@ async function authOptionalUserMiddleware(req, res, next) {
         try {
             const decoded = jwt.verify(token, process.env.JWT_SECRET)
             if (decoded.role === "user") {
-                req.user = await userModel.findById(decoded.id)
+                const user = await userModel.findById(decoded.id)
+                if (user && !user.isBanned) req.user = user
             }
         } catch (err) {
             // bad or old token: carry on as a guest
         }
     }
+
+    next()
+}
+
+// only admins (users with role "admin") can use admin routes
+async function authAdminMiddleware(req, res, next) {
+
+    const token = req.cookies.token;
+
+    if (!token) {
+        return res.status(401).json({
+            message: "Please login first"
+        })
+    }
+
+    let decoded;
+
+    try {
+        decoded = jwt.verify(token, process.env.JWT_SECRET)
+    } catch (err) {
+        return res.status(401).json({
+            message: "Invalid token"
+        })
+    }
+
+    if (decoded.role !== "admin") {
+        return res.status(403).json({
+            message: "Only admins can do this"
+        })
+    }
+
+    const admin = await userModel.findById(decoded.id);
+
+    // check the database too: the account may have stopped being an admin after the token was made
+    if (!admin || admin.role !== "admin") {
+        return res.status(403).json({
+            message: "Only admins can do this"
+        })
+    }
+
+    req.admin = admin
 
     next()
 }
@@ -146,6 +195,7 @@ async function authAnyMiddleware(req, res, next) {
 }
 
 module.exports = {
+    authAdminMiddleware,
     authAnyMiddleware,
     authFoodPartnerMiddleware,
     authUserMiddleware,

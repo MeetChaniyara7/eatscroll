@@ -49,6 +49,12 @@ router.post('/:id/view',
     foodController.addView)
 
 
+/* POST /api/food/:id/report [protected, user] - report a video { reason } */
+router.post('/:id/report',
+    authMiddleware.authUserMiddleware,
+    foodController.reportFood)
+
+
 /* PATCH /api/food/:id [protected, partner] - edit your own food */
 router.patch('/:id',
     authMiddleware.authFoodPartnerMiddleware,

@@ -437,3 +437,6 @@
 }
 
 .reel-rating:hover, .reel-rating:focus-visible { background: rgba(255,255,255,.3); }
+
+/* smaller round button (Report), so it doesn't compete with like / save / comment */
+.reel-action--small { width: 40px; height: 40px; margin: 0 auto; }

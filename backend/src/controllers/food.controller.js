@@ -4,11 +4,11 @@ const foodPartnerModel = require('../models/foodpartner.model');
 const storageService = require('../services/storage.service');
 const likeModel = require("../models/likes.model")
 const saveModel = require("../models/save.model")
-const commentModel = require("../models/comment.model")
-const reviewModel = require("../models/review.model")
 const followModel = require("../models/follow.model")
 const { v4: uuid } = require("uuid")
-const { addLikedAndSaved } = require("../utils/food.utils")
+const { addLikedAndSaved, removeFood } = require("../utils/food.utils")
+const reportModel = require("../models/report.model")
+const { REPORT_REASONS } = require("../models/report.model")
 const { notifyPartner } = require("../socket")
 
 
@@ -55,6 +55,13 @@ function getFoodDetails(body) {
 
 
 async function createFood(req, res) {
+
+    // new restaurants wait for an admin to approve them before they can post
+    if (!req.foodPartner.isApproved) {
+        return res.status(403).json({
+            message: "Your store is waiting for admin approval. You can upload once it's approved."
+        })
+    }
 
     if (!req.file) {
         return res.status(400).json({
@@ -407,27 +414,45 @@ async function deleteFood(req, res) {
         return res.status(result.status).json({ message: result.message })
     }
 
-    const food = result.food
-
-    // older foods were uploaded before we saved the fileId, so only delete when we have it
-    if (food.videoFileId) {
-        try {
-            await storageService.deleteFile(food.videoFileId)
-        } catch (err) {
-            // if ImageKit fails we still delete the food, so the partner isn't stuck
-            console.log("Could not delete video from ImageKit:", err.message)
-        }
-    }
-
-    await likeModel.deleteMany({ food: food._id })
-    await saveModel.deleteMany({ food: food._id })
-    await commentModel.deleteMany({ food: food._id })
-    await reviewModel.deleteMany({ food: food._id })
-    await foodModel.deleteOne({ _id: food._id })
+    // delete the video and everything attached to it (see utils/food.utils.js)
+    await removeFood(result.food)
 
     res.status(200).json({
         message: "Food deleted successfully"
     })
+}
+
+
+// a user reports a video (admins review reports on the admin page)
+// body: { reason }  (one of REPORT_REASONS)
+async function reportFood(req, res) {
+
+    const foodId = req.params.id;
+    const { reason } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(foodId)) {
+        return res.status(400).json({ message: "Invalid food id" })
+    }
+
+    if (!REPORT_REASONS.includes(reason)) {
+        return res.status(400).json({ message: "Please pick a reason" })
+    }
+
+    const food = await foodModel.findById(foodId)
+
+    if (!food) {
+        return res.status(404).json({ message: "Food not found" })
+    }
+
+    const alreadyReported = await reportModel.findOne({ user: req.user._id, food: foodId })
+
+    if (alreadyReported) {
+        return res.status(400).json({ message: "You already reported this video" })
+    }
+
+    await reportModel.create({ user: req.user._id, food: foodId, reason })
+
+    res.status(201).json({ message: "Thanks, our team will take a look" })
 }
 
 
@@ -468,5 +493,6 @@ module.exports = {
     getFoodItems,
     likeFood,
     saveFood,
-    getSaveFood
+    getSaveFood,
+    reportFood
 }

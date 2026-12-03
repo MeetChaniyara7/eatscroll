@@ -12,11 +12,15 @@ const likeModel = require('./src/models/likes.model');
 const saveModel = require('./src/models/save.model');
 const commentModel = require('./src/models/comment.model');
 const followModel = require('./src/models/follow.model');
+const orderModel = require('./src/models/order.model');
+const reviewModel = require('./src/models/review.model');
+const reportModel = require('./src/models/report.model');
 
 
 const DEMO_PASSWORD = "demo1234";
 const DEMO_USER_EMAIL = "demo.user@eatscroll.com";
 const DEMO_PARTNER_EMAIL = "demo.partner@eatscroll.com";
+const DEMO_ADMIN_EMAIL = "demo.admin@eatscroll.com";
 
 // free food videos from Pexels (same videos as the vdeos/ folder)
 const demoFoods = [
@@ -90,6 +94,9 @@ async function seed() {
         await saveModel.deleteMany({ user: oldUser._id })
         await commentModel.deleteMany({ user: oldUser._id })
         await followModel.deleteMany({ user: oldUser._id })
+        await orderModel.deleteMany({ user: oldUser._id })
+        await reviewModel.deleteMany({ user: oldUser._id })
+        await reportModel.deleteMany({ user: oldUser._id })
         await userModel.deleteOne({ _id: oldUser._id })
     }
 
@@ -100,10 +107,15 @@ async function seed() {
         await likeModel.deleteMany({ food: { $in: oldFoodIds } })
         await saveModel.deleteMany({ food: { $in: oldFoodIds } })
         await commentModel.deleteMany({ food: { $in: oldFoodIds } })
+        await reviewModel.deleteMany({ food: { $in: oldFoodIds } })
+        await reportModel.deleteMany({ food: { $in: oldFoodIds } })
+        await orderModel.deleteMany({ foodPartner: oldPartner._id })
         await followModel.deleteMany({ foodPartner: oldPartner._id })
         await foodModel.deleteMany({ foodPartner: oldPartner._id })
         await foodPartnerModel.deleteOne({ _id: oldPartner._id })
     }
+
+    await userModel.deleteOne({ email: DEMO_ADMIN_EMAIL })
 
     // 2. create demo user and demo food partner (password hashed like auth.controller.js)
     const hashedPassword = await bcrypt.hash(DEMO_PASSWORD, 10);
@@ -115,6 +127,15 @@ async function seed() {
         isEmailVerified: true // demo accounts don't need to verify their email
     })
 
+    // demo admin: logs in on the normal user login page and lands on /admin
+    await userModel.create({
+        fullName: "Demo Admin",
+        email: DEMO_ADMIN_EMAIL,
+        password: hashedPassword,
+        role: "admin",
+        isEmailVerified: true
+    })
+
     const foodPartner = await foodPartnerModel.create({
         name: "Demo Kitchen",
         contactName: "Demo Owner",
@@ -124,7 +145,8 @@ async function seed() {
         location: { type: "Point", coordinates: [ 77.5946, 12.9716 ] },
         email: DEMO_PARTNER_EMAIL,
         password: hashedPassword,
-        isEmailVerified: true // demo accounts don't need to verify their email
+        isEmailVerified: true, // demo accounts don't need to verify their email
+        isApproved: true       // the demo store can upload straight away
     })
 
     // 3. create demo dishes for the food partner
@@ -138,6 +160,7 @@ async function seed() {
     console.log("\nDemo data created!\n")
     console.log("User login     ->", DEMO_USER_EMAIL, "/", DEMO_PASSWORD)
     console.log("Partner login  ->", DEMO_PARTNER_EMAIL, "/", DEMO_PASSWORD)
+    console.log("Admin login    ->", DEMO_ADMIN_EMAIL, "/", DEMO_PASSWORD, "(on the user login page)")
     console.log("Dishes created ->", foodItems.length, "\n")
 
     await mongoose.disconnect();

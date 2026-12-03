@@ -39,3 +39,6 @@ export const searchFoods = (filters) => client.get("/api/food/search", { params:
 
 // count one view of a food (called after 3 seconds of watching)
 export const recordView = (foodId) => client.post(`/api/food/${foodId}/view`)
+
+// report a video to the admins (reason: one of REPORT_REASONS in utils/foodOptions.js)
+export const reportFood = (foodId, reason) => client.post(`/api/food/${foodId}/report`, { reason })

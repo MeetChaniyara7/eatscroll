@@ -1,0 +1,29 @@
+@import './theme.css';
+@import './buttons.css';
+
+/* the report panel is shorter than the comments panel */
+.report-dialog { height: auto; max-height: 80dvh; }
+
+.report-form {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-5);
+  overflow-y: auto;
+}
+
+.report-form__hint { margin: 0 0 var(--space-2); color: var(--color-text-secondary); font-size: .9rem; }
+
+.report-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.report-option.is-selected { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.report-option input { accent-color: var(--color-accent); }
+
+.report-form .btn { margin-top: var(--space-2); }

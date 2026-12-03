@@ -8,6 +8,7 @@ import EmptyState from '../../components/EmptyState'
 import EditFoodModal from '../../components/EditFoodModal'
 import DishStatsChart from '../../components/DishStatsChart'
 import VerifyEmailBanner from '../../components/VerifyEmailBanner'
+import PartnerApprovalBanner from '../../components/PartnerApprovalBanner'
 import '../../styles/dashboard.css'
 import '../../styles/skeleton.css'
 
@@ -68,6 +69,7 @@ const Dashboard = () => {
         <Link to="/create-food" className="btn btn-primary">+ Upload dish</Link>
       </header>
 
+      <PartnerApprovalBanner />
       <VerifyEmailBanner />
 
       {!isLoading && foods.length > 0 && (

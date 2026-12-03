@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CommentsDrawer from './CommentsDrawer'
 import ReviewsDrawer from './ReviewsDrawer'
+import ReportDialog from './ReportDialog'
 import toast from 'react-hot-toast'
 import { recordView } from '../api/food'
 import { useAuth } from '../context/AuthContext'
@@ -27,6 +28,7 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
   const [ isCommentsOpen, setIsCommentsOpen ] = useState(false)
   const [ commentsCount, setCommentsCount ] = useState(item.commentsCount ?? 0)
   const [ isReviewsOpen, setIsReviewsOpen ] = useState(false)
+  const [ isReportOpen, setIsReportOpen ] = useState(false)
   // average stars + how many ratings (changes when the user rates in the reviews panel)
   const [ rating, setRating ] = useState({ averageRating: item.averageRating ?? 0, ratingsCount: item.ratingsCount ?? 0 })
 
@@ -177,6 +179,18 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
             </button>
             <div className="reel-action__count">{commentsCount}</div>
           </div>
+
+          {/* report: only users can report videos */}
+          {role === "user" && (
+            <div className="reel-action-group">
+              <button className="reel-action reel-action--small" onClick={() => setIsReportOpen(true)} aria-label="Report video">
+                {/* flag icon */}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 22V4a1 1 0 0 1 1-1h12l-2 4 2 4H5" />
+                </svg>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* bottom: dish name, price, description, visit store */}
@@ -225,6 +239,10 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
           onClose={() => setIsCommentsOpen(false)}
           onCountChange={(change) => setCommentsCount((count) => count + change)}
         />
+      )}
+
+      {isReportOpen && (
+        <ReportDialog foodId={item._id} onClose={() => setIsReportOpen(false)} />
       )}
 
       {isReviewsOpen && (

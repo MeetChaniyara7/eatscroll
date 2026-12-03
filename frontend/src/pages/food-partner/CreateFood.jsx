@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { createFood } from '../../api/food';
 import { getErrorMessage } from '../../api/client';
 import { CATEGORIES, MAX_DESCRIPTION_LENGTH } from '../../utils/foodOptions';
+import PartnerApprovalBanner from '../../components/PartnerApprovalBanner';
 
 const MAX_VIDEO_SIZE_MB = 100; // same limit as the backend
 
@@ -102,6 +103,8 @@ const CreateFood = () => {
                     <h1 className="create-food-title">Upload a dish</h1>
                     <p className="create-food-subtitle">Share a short video of your dish, give it a name, price and a description.</p>
                 </header>
+
+                <PartnerApprovalBanner />
 
                 <form className="create-food-form" onSubmit={onSubmit}>
                     <div className="field-group">

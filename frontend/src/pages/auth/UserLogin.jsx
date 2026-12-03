@@ -38,9 +38,11 @@ const UserLogin = () => {
     try {
       const response = await loginUser(email, password);
 
-      login(response.data.user, "user"); // remember who is logged in
+      // admins log in on this page too: the backend tells us the role
+      const role = response.data.role || "user";
+      login(response.data.user, role); // remember who is logged in
       toast.success("Welcome back!");
-      navigate("/feed"); // Redirect to the feed after login
+      navigate(role === "admin" ? "/admin" : "/feed"); // Redirect to the feed (or the admin page) after login
     } catch (err) {
       // show the message sent by the backend, or a default one
       setError(getErrorMessage(err));
