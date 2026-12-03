@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import { getPartnerOrders, updateOrderStatus } from '../../api/order'
 import { getErrorMessage } from '../../api/client'
 import { ORDER_STATUSES } from '../../utils/orderStatuses'
+import { connectSocket } from '../../socket'
 import OrderCard from '../../components/OrderCard'
 import EmptyState from '../../components/EmptyState'
 import '../../styles/orders.css'
@@ -30,6 +31,16 @@ const PartnerOrders = () => {
             .then(response => setOrders(response.data.orders))
             .catch(err => toast.error(getErrorMessage(err)))
             .finally(() => setIsLoading(false))
+    }, [ filter ])
+
+    // real-time: a new order arrives -> put it at the top of the list (the toast is shown by SocketNotifications)
+    useEffect(() => {
+        const socket = connectSocket()
+        const addNewOrder = (data) => {
+            if (filter !== "Delivered") setOrders((prev) => [ data.order, ...prev ])
+        }
+        socket.on("order:new", addNewOrder)
+        return () => socket.off("order:new", addNewOrder) // stop listening when leaving the page
     }, [ filter ])
 
     const handleNextStep = async (order, nextStatus) => {

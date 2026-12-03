@@ -3,6 +3,7 @@ const orderModel = require('../models/order.model');
 const { ORDER_STATUSES } = require('../models/order.model');
 const foodModel = require('../models/food.model');
 const paymentService = require('../services/payment.service');
+const { notifyUser, notifyPartner } = require('../socket');
 
 
 // most of one dish you can order at once
@@ -94,10 +95,26 @@ async function placeOrder(req, res) {
         paymentMethod: paymentMethod
     })
 
+    // cash orders go to the restaurant straight away (online orders only after they are paid)
+    if (paymentMethod === "cod") {
+        await sendNewOrderToPartner(order)
+    }
+
     res.status(201).json({
         message: "Order placed",
         order
     });
+}
+
+
+// real-time: tell the restaurant about a new order (shows a toast and adds it to their orders page)
+async function sendNewOrderToPartner(order) {
+    await order.populate("user", "fullName")
+
+    notifyPartner(order.foodPartner, "order:new", {
+        message: "New order from " + order.user.fullName + " · ₹" + order.total,
+        order: order
+    })
 }
 
 
@@ -213,6 +230,9 @@ async function verifyPayment(req, res) {
     order.razorpayPaymentId = razorpay_payment_id
     await order.save()
 
+    // now that it's paid, the restaurant can see it
+    await sendNewOrderToPartner(order)
+
     res.status(200).json({
         message: "Payment successful",
         order
@@ -288,6 +308,13 @@ async function updateOrderStatus(req, res) {
     order.status = status
     await order.save()
     await order.populate("user", "fullName")
+
+    // real-time: tell the customer their order moved on
+    notifyUser(order.user._id, "order:status", {
+        message: "Your order from " + req.foodPartner.name + " is now " + status,
+        orderId: order._id,
+        status: status
+    })
 
     res.status(200).json({
         message: "Order marked as " + status,

@@ -5,6 +5,7 @@ import './App.css'
 import './styles/theme.css'
 import AppRoutes from './routes/AppRoutes'
 import ThemeToggle from './components/ThemeToggle'
+import SocketNotifications from './components/SocketNotifications'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 
@@ -18,6 +19,8 @@ function App() {
       <CartProvider>
       <AppRoutes />
       <ThemeToggle />
+      {/* real-time toasts (new order, order status, likes, comments) */}
+      <SocketNotifications />
       {/* shows the small success / error pop-ups (toasts), coloured with our theme */}
       <Toaster
         position="top-center"

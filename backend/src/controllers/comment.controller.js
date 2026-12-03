@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const commentModel = require('../models/comment.model');
 const foodModel = require('../models/food.model');
+const { notifyPartner } = require('../socket');
 
 
 // all comments of one food, newest first
@@ -69,6 +70,11 @@ async function addComment(req, res) {
 
     // send the comment back with the user's name, so the frontend can show it straight away
     await comment.populate('user', 'fullName avatar')
+
+    // real-time: tell the restaurant about the new comment
+    notifyPartner(food.foodPartner, "food:commented", {
+        message: req.user.fullName + " commented on " + food.name + ": " + comment.text.slice(0, 60)
+    })
 
     res.status(201).json({
         message: "Comment added successfully",

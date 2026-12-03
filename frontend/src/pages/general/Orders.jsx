@@ -4,6 +4,7 @@ import { getMyOrders } from '../../api/order'
 import { getErrorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { payWithRazorpay } from '../../utils/payWithRazorpay'
+import { connectSocket } from '../../socket'
 import OrderCard from '../../components/OrderCard'
 import EmptyState from '../../components/EmptyState'
 import '../../styles/orders.css'
@@ -24,6 +25,16 @@ const Orders = () => {
     }
 
     useEffect(loadOrders, []) // load once when the page opens
+
+    // real-time: the restaurant moved an order on -> update its status here (the toast is shown by SocketNotifications)
+    useEffect(() => {
+        const socket = connectSocket()
+        const updateStatus = (data) => {
+            setOrders((prev) => prev.map((order) => order._id === data.orderId ? { ...order, status: data.status } : order))
+        }
+        socket.on("order:status", updateStatus)
+        return () => socket.off("order:status", updateStatus) // stop listening when leaving the page
+    }, [])
 
     // "Pay now" on an online order that was not paid yet (e.g. the popup was closed)
     const handlePay = async (orderId) => {

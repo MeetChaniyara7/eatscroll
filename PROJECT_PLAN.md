@@ -167,7 +167,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Orders:** `Order` model, place order, order history for users
 - [x] **Payments:** Razorpay test mode (create order, verify signature on backend)
 - [x] **Partner orders page:** status flow Pending → Preparing → Out for delivery → Delivered
-- [ ] **Real-time notifications (Socket.io):** new order, order status updates, likes/comments
+- [x] **Real-time notifications (Socket.io):** new order, order status updates, likes/comments
 - [ ] **Location:** partner location with `2dsphere` index; "Restaurants near me"
 - [ ] **Ratings & reviews:** per dish/restaurant, average rating shown
 - [ ] **Forgot password + email verification:** Nodemailer + time-limited tokens
@@ -207,6 +207,12 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 5.5: Real-time notifications (Socket.io)
+- What changed: New `backend/src/socket.js` (all socket code in one file, with a step-by-step comment): reads the login cookie on connect (guests are refused), puts every tab of an account in its own room (`user:<id>` / `partner:<id>`), and exports `notifyUser` / `notifyPartner` (do nothing if sockets aren't started, so controllers can't crash because of them). `server.js` now creates the http server itself so Socket.io can share it. Events: **`order:new`** → partner (cash orders at once, online orders after the payment is verified), **`order:status`** → user when the partner moves the order on, **`food:liked`** and **`food:commented`** → partner. Frontend: one small helper `src/socket.js` (`connectSocket` / `disconnectSocket`, one shared connection), `SocketNotifications` component in `App.jsx` shows every event as a toast and closes the connection on logout / account change; the partner Orders page adds new orders to the top live, the user Orders page updates the status live.
+- New npm packages: `socket.io` (backend), `socket.io-client` (frontend) — real-time messages from server to browser.
+- Files: `backend/src/socket.js` (new), `backend/server.js`, `backend/src/controllers/order.controller.js`, `backend/src/controllers/food.controller.js`, `backend/src/controllers/comment.controller.js`, `backend/package.json`, `frontend/src/socket.js` (new), `frontend/src/components/SocketNotifications.jsx` (new), `frontend/src/App.jsx`, `frontend/src/pages/food-partner/PartnerOrders.jsx`, `frontend/src/pages/general/Orders.jsx`, `frontend/package.json`
+- Tested (two browsers side by side, partner + user): new order → partner toast and order at the top of the list instantly; partner marks Preparing → user toast and card updates without reload; like → partner toast; comment → partner toast; after logout the tab gets nothing; a socket without a login cookie is refused ("Please login first"). No console errors, lint clean.
 
 ### 2026-12-03 — Phase 5.4: Partner orders page
 - What changed: New `getPartnerOrders` (orders for your restaurant, newest first; **online orders only appear once paid** so a restaurant never cooks an unpaid order; `?status=active` / `Delivered`) and `updateOrderStatus` (only the owning partner; the new status must be **exactly the next step** — no skipping, no going back; unpaid online orders can't be moved). The list of statuses lives in one place (`ORDER_STATUSES` in `order.model.js`). Frontend: new **Orders** page for partners (`/partner/orders`) with Active / Delivered / All tabs, the same `OrderCard` as users (title = customer name) and a **Mark as <next step>** button; delivered orders leave the Active tab. **Orders** link added to the partner nav.

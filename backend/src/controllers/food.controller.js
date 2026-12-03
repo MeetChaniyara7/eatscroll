@@ -8,6 +8,7 @@ const commentModel = require("../models/comment.model")
 const followModel = require("../models/follow.model")
 const { v4: uuid } = require("uuid")
 const { addLikedAndSaved } = require("../utils/food.utils")
+const { notifyPartner } = require("../socket")
 
 
 // checks the food details sent by the partner (used by create and update)
@@ -241,6 +242,11 @@ async function likeFood(req, res) {
 
     await foodModel.findByIdAndUpdate(foodId, {
         $inc: { likeCount: 1 }
+    })
+
+    // real-time: tell the restaurant someone liked their dish
+    notifyPartner(food.foodPartner, "food:liked", {
+        message: user.fullName + " liked " + food.name
     })
 
     res.status(201).json({
