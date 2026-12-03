@@ -1,12 +1,42 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
+import React, { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
+import { placeOrder } from '../../api/order'
+import { getErrorMessage } from '../../api/client'
 import { useCart } from '../../context/CartContext'
 import EmptyState from '../../components/EmptyState'
 import '../../styles/cart.css'
 
-// the user's cart: change quantities, remove dishes, see the total
+// the user's cart: change quantities, remove dishes, see the total, place the order
 const Cart = () => {
+    const navigate = useNavigate()
     const { cart, total, changeQuantity, removeFromCart, clearCart } = useCart()
+    const [ address, setAddress ] = useState('')
+    const [ isPlacing, setIsPlacing ] = useState(false)
+
+    const handlePlaceOrder = async (e) => {
+        e.preventDefault()
+
+        if (address.trim().length < 10) {
+            toast.error("Please enter your full delivery address")
+            return
+        }
+
+        // send only ids and quantities: the backend looks up the real prices
+        const items = cart.items.map((item) => ({ foodId: item._id, quantity: item.quantity }))
+
+        setIsPlacing(true)
+        try {
+            await placeOrder(cart.foodPartner._id, items, address)
+            clearCart()
+            toast.success("Order placed!")
+            navigate("/orders")
+        } catch (err) {
+            toast.error(getErrorMessage(err))
+        } finally {
+            setIsPlacing(false)
+        }
+    }
 
     if (cart.items.length === 0) {
         return (
@@ -54,6 +84,24 @@ const Cart = () => {
                 </div>
                 <button type="button" className="btn btn-outline" onClick={clearCart}>Empty cart</button>
             </section>
+
+            <form className="cart-summary cart-checkout" onSubmit={handlePlaceOrder}>
+                <label className="cart-field">
+                    <span>Delivery address</span>
+                    <textarea
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        rows={3}
+                        maxLength={300}
+                        placeholder="House no., street, area, city, PIN"
+                        autoComplete="street-address"
+                    />
+                </label>
+                <p className="cart-note">Pay with cash when your food arrives.</p>
+                <button type="submit" className="btn btn-primary" disabled={isPlacing}>
+                    {isPlacing ? "Placing order..." : "Place order · ₹" + total}
+                </button>
+            </form>
         </main>
     )
 }

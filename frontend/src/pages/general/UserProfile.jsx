@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { getLikedFoods, updateProfile, uploadAvatar, changePassword } from '../../api/user'
 import { getErrorMessage } from '../../api/client'
@@ -126,6 +126,7 @@ const UserProfile = () => {
         </div>
 
         <div className="user-card__actions">
+          <Link to="/orders" className="btn btn-primary">My orders</Link>
           <button type="button" className="btn btn-outline" onClick={() => setShowPasswordForm(!showPasswordForm)}>
             {showPasswordForm ? "Cancel" : "Change password"}
           </button>

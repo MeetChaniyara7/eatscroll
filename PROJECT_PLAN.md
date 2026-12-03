@@ -164,7 +164,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 **Result after this phase:** An actual food ordering platform, not just a reels clone.
 
 - [x] **Cart:** add dish to cart, quantity, cart page (single restaurant per order)
-- [ ] **Orders:** `Order` model, place order, order history for users
+- [x] **Orders:** `Order` model, place order, order history for users
 - [ ] **Payments:** Razorpay test mode (create order, verify signature on backend)
 - [ ] **Partner orders page:** status flow Pending → Preparing → Out for delivery → Delivered
 - [ ] **Real-time notifications (Socket.io):** new order, order status updates, likes/comments
@@ -207,6 +207,12 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 5.2: Orders
+- What changed: New `order.model.js` (user, foodPartner, items with food/name/price/quantity, total, address, status `Pending → Preparing → Out for delivery → Delivered`, paymentMethod `cod`/`online`, paymentStatus `Pending`/`Paid`/`Failed`, timestamps). New `order.controller.js` with `placeOrder` (checks every item, **looks up names and prices in the database — never trusts prices sent by the browser**, all dishes must be from one restaurant, quantity 1–20, address 10–300 chars) and `getMyOrders`. Frontend: `api/order.js`, delivery address + **Place order** (cash on delivery) on the Cart page, new **Your orders** page (`/orders`) with a reusable `OrderCard` (items, total, payment, 4-step progress bar, address), **My orders** button on the profile page.
+- New endpoints: `POST /api/orders` (user), `GET /api/orders/mine` (user).
+- Files: `backend/src/models/order.model.js` (new), `backend/src/controllers/order.controller.js` (new), `backend/src/routes/order.routes.js` (new), `backend/src/app.js`, `frontend/src/api/order.js` (new), `frontend/src/components/OrderCard.jsx` (new), `frontend/src/pages/general/Orders.jsx` (new), `frontend/src/styles/orders.css` (new), `frontend/src/utils/orderStatuses.js` (new), `frontend/src/pages/general/Cart.jsx`, `frontend/src/styles/cart.css`, `frontend/src/routes/AppRoutes.jsx`, `frontend/src/pages/general/UserProfile.jsx`
+- Tested: curl 9/9 (order placed with total worked out by the server — a fake `total: 1` sent by the client was ignored, empty cart, quantity 0, short address, dish from another restaurant, missing dish, partner blocked, guest blocked, history). Browser 7/7 (address check, place order → /orders, order shows dish × 2 and Pending, cart emptied, profile link). Lint clean.
 
 ### 2026-12-03 — Phase 5.1: Cart
 - What changed: New `CartContext` (React Context + `localStorage`, no backend): add to cart, change quantity, remove, empty, item count and total worked out from the items. **One restaurant per cart:** adding a dish from another restaurant asks first (`window.confirm`) and only replaces the cart if the user says OK. The cart is emptied when nobody (or a partner) is logged in, so it is cleared on logout. **Add to cart** button on reels (users only, dishes with a price). New **Cart** page (`/cart`) with − / + quantity, remove, total, empty cart. **Cart** link with a number badge in the bottom nav. `.visually-hidden` moved into the global `App.css` so every page can use it.
