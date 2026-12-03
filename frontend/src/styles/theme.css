@@ -23,6 +23,7 @@
   --color-warning: #d97706;
   --color-like: #ef4444;           /* filled heart */
   --color-save: #facc15;           /* filled bookmark */
+  --color-chart: #ea580c;          /* chart bars (checked for contrast + colour-blind safety) */
 
   /* skeleton loader shimmer */
   --color-skeleton: #ece6df;
@@ -71,6 +72,8 @@
 
   --color-danger: #f87171;
   --color-success: #4ade80;
+
+  --color-chart: #f4700f;
 
   --color-skeleton: #292524;
   --color-skeleton-shine: #3a3430;

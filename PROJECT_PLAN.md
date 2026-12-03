@@ -149,7 +149,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Comments:** `Comment` model, add/list/delete APIs, bottom-sheet comment drawer, `commentsCount`
 - [x] **Food model additions:** `price`, `category`, `isVeg`, `tags`, `views`
 - [x] **Partner dashboard:** list own dishes, edit, delete (also delete from ImageKit)
-- [ ] **Partner analytics:** views / likes / saves per dish with charts (`recharts`)
+- [x] **Partner analytics:** views / likes / saves per dish with charts (`recharts`)
 - [ ] **Search:** MongoDB text index on dish + restaurant name; search page with debounce
 - [ ] **Filters:** category, veg/non-veg, price range
 - [ ] **Infinite scroll:** cursor-based pagination on feed
@@ -207,6 +207,11 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 4.4: Partner analytics
+- What changed: `recharts` added (needed for charts). New `DishStatsChart` component: horizontal bar chart, one bar per dish, biggest first, with a Views / Likes / Saves switch, value labels at the bar ends and a hover tooltip. Dashboard shows four total tiles (views, likes, saves, comments) and the chart above the dish list. New `--color-chart` theme colour (#ea580c light / #f4700f dark) — checked with the data-viz palette validator for contrast and lightness on both backgrounds. The Dashboard page is loaded with `React.lazy` so the chart library (~440 kB) is only downloaded by partners; main bundle back to ~318 kB (no size warning).
+- Files: `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/components/DishStatsChart.jsx`, `frontend/src/styles/dish-stats-chart.css`, `frontend/src/pages/food-partner/Dashboard.jsx`, `frontend/src/routes/AppRoutes.jsx`, `frontend/src/styles/theme.css`
+- Tested: screenshots of the dashboard in light / dark, mobile / desktop with a bar hovered, edit pop-up opened; no console errors. Build + lint clean.
 
 ### 2026-12-03 — Phase 4.3: Partner dashboard
 - What changed: Uploads now save ImageKit's `videoFileId`; `storage.service.js` gets `deleteFile()`. `food.controller.js` gets two small helpers shared by create / edit (`checkFoodDetails`, `getFoodDetails`), `findOwnFood` (owner check), and `getMyFoods`, `updateFood`, `deleteFood` (also deletes the ImageKit video and the food's likes, saves and comments). Frontend: new `Dashboard` page (dish list with thumbnail, price, veg mark, views / likes / saves / comments, Edit, Delete with confirm), `EditFoodModal` pop-up, `utils/foodOptions.js` (shared category list). Dashboard is now the partner home page (login, register, upload, redirects) and the first link in `PartnerNav`. Bottom nav columns now fit any number of links.

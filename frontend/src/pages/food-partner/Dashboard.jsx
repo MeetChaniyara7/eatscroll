@@ -6,6 +6,7 @@ import { getErrorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import EmptyState from '../../components/EmptyState'
 import EditFoodModal from '../../components/EditFoodModal'
+import DishStatsChart from '../../components/DishStatsChart'
 import '../../styles/dashboard.css'
 import '../../styles/skeleton.css'
 
@@ -37,6 +38,19 @@ const Dashboard = () => {
     }
   }
 
+  // add up the numbers of all dishes for the tiles at the top
+  let totalViews = 0
+  let totalLikes = 0
+  let totalSaves = 0
+  let totalComments = 0
+
+  foods.forEach((food) => {
+    totalViews += food.views ?? 0
+    totalLikes += food.likeCount ?? 0
+    totalSaves += food.savesCount ?? 0
+    totalComments += food.commentsCount ?? 0
+  })
+
   // replace the old food with the edited one
   const handleSaved = (updatedFood) => {
     setFoods((prev) => prev.map((f) => f._id === updatedFood._id ? updatedFood : f))
@@ -52,6 +66,33 @@ const Dashboard = () => {
         </div>
         <Link to="/create-food" className="btn btn-primary">+ Upload dish</Link>
       </header>
+
+      {!isLoading && foods.length > 0 && (
+        <section className="dashboard-section" aria-labelledby="analytics-title">
+          <h2 id="analytics-title" className="dashboard-section-title">Analytics</h2>
+
+          <div className="stat-tiles">
+            <div className="stat-tile">
+              <span className="stat-tile__label">Views</span>
+              <span className="stat-tile__value">{totalViews}</span>
+            </div>
+            <div className="stat-tile">
+              <span className="stat-tile__label">Likes</span>
+              <span className="stat-tile__value">{totalLikes}</span>
+            </div>
+            <div className="stat-tile">
+              <span className="stat-tile__label">Saves</span>
+              <span className="stat-tile__value">{totalSaves}</span>
+            </div>
+            <div className="stat-tile">
+              <span className="stat-tile__label">Comments</span>
+              <span className="stat-tile__value">{totalComments}</span>
+            </div>
+          </div>
+
+          <DishStatsChart foods={foods} />
+        </section>
+      )}
 
       <section className="dashboard-section" aria-labelledby="dishes-title">
         <h2 id="dishes-title" className="dashboard-section-title">Your dishes ({foods.length})</h2>

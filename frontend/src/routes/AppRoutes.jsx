@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import UserRegister from '../pages/auth/UserRegister';
 import ChooseRegister from '../pages/auth/ChooseRegister';
@@ -15,8 +15,11 @@ import ProtectedRoute from '../components/ProtectedRoute';
 import GuestRoute from '../components/GuestRoute';
 import CreateFood from '../pages/food-partner/CreateFood';
 import Profile from '../pages/food-partner/Profile';
-import Dashboard from '../pages/food-partner/Dashboard';
 import { useAuth } from '../context/AuthContext';
+
+// the dashboard uses the big chart library (recharts), so it's loaded only when a partner opens it
+// this keeps the app fast for diners, who never see the dashboard
+const Dashboard = lazy(() => import('../pages/food-partner/Dashboard'));
 
 // a store page can be opened by anyone, so show the nav that matches who is logged in
 const NavForRole = () => {
@@ -48,7 +51,7 @@ const AllRoutes = () => {
                 <Route path="/saved" element={<ProtectedRoute role="user"><Saved /><BottomNav /></ProtectedRoute>} />
 
                 {/* food partner pages */}
-                <Route path="/dashboard" element={<ProtectedRoute role="partner"><Dashboard /><PartnerNav /></ProtectedRoute>} />
+                <Route path="/dashboard" element={<ProtectedRoute role="partner"><Suspense fallback={<p className="page-loading">Loading...</p>}><Dashboard /></Suspense><PartnerNav /></ProtectedRoute>} />
                 <Route path="/create-food" element={<ProtectedRoute role="partner"><CreateFood /><PartnerNav /></ProtectedRoute>} />
 
                 {/* public page */}

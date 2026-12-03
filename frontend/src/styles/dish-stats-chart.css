@@ -1,0 +1,92 @@
+@import './theme.css';
+
+.dish-chart {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.dish-chart__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.dish-chart__title { font-size: 1rem; font-weight: 700; }
+
+/* Views / Likes / Saves switch */
+.dish-chart__switch {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+}
+
+.dish-chart__switch button {
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.dish-chart__switch button.is-active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* hover box */
+.chart-tooltip {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  font-size: .85rem;
+}
+
+.chart-tooltip span { color: var(--color-text-secondary); }
+
+/* number tiles above the chart */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.stat-tile {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: grid;
+  gap: 2px;
+}
+
+.stat-tile__label {
+  font-size: .8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--color-text-secondary);
+}
+
+.stat-tile__value { font-size: 1.8rem; font-weight: 800; letter-spacing: -.02em; }
+
+@media (min-width: 700px) {
+  .stat-tiles { grid-template-columns: repeat(4, 1fr); }
+}
