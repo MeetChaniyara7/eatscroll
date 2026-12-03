@@ -368,3 +368,45 @@
 /* store photo inside the round avatar at the top of a reel */
 .reel-store-avatar { overflow: hidden; }
 .reel-store-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* For You / Following tabs, floating at the top of the feed */
+.home-feed { position: relative; }
+
+.feed-tabs {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: rgba(0,0,0,.4);
+  backdrop-filter: blur(8px);
+}
+
+.feed-tab {
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: rgba(255,255,255,.75);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.feed-tab.is-active { background: #fff; color: #1c1917; }
+
+/* push the store name below the tabs on the feed page */
+.home-feed .reel-top { padding-top: 60px; }
+.home-feed .reel-skeleton { padding-top: 64px; }
+
+@media (min-width: 900px) {
+  /* centre the tabs over the reel column (the sidebar takes space on the left) */
+  .feed-tabs { left: calc(50% + var(--sidebar-width) / 2); }
+  .home-feed .reel-top { padding-top: 56px; }
+}

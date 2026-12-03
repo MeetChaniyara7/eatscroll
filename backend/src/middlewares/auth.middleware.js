@@ -87,7 +87,28 @@ async function authUserMiddleware(req, res, next) {
 
 }
 
+// for public pages that show a little more when a user is logged in (e.g. "Following" button)
+// never blocks: if there is a valid user login, req.user is set, otherwise it just continues
+async function authOptionalUserMiddleware(req, res, next) {
+
+    const token = req.cookies.token;
+
+    if (token) {
+        try {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET)
+            if (decoded.role === "user") {
+                req.user = await userModel.findById(decoded.id)
+            }
+        } catch (err) {
+            // bad or old token: carry on as a guest
+        }
+    }
+
+    next()
+}
+
 module.exports = {
     authFoodPartnerMiddleware,
-    authUserMiddleware
+    authUserMiddleware,
+    authOptionalUserMiddleware
 }

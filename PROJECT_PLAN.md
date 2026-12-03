@@ -155,7 +155,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Infinite scroll:** cursor-based pagination on feed
 - [x] **User profile:** edit name + avatar, liked dishes, change password
 - [x] **Partner profile images:** avatar + cover image upload (moved from Phase 3)
-- [ ] **Follow restaurants:** Follow model, follower counts, "Following" vs "For You" feed tabs
+- [x] **Follow restaurants:** Follow model, follower counts, "Following" vs "For You" feed tabs
 - [ ] **View tracking:** count a view after 3+ seconds of playback; "Trending" sort
 
 ---
@@ -207,6 +207,13 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 4.8: Follow restaurants
+- What changed: New `follow.model.js` (user + food partner, unique pair); `followersCount` on food partners. New `authOptionalUserMiddleware` (sets `req.user` when a user is logged in, never blocks) so the public store page can return `isFollowing`. `toggleFollow` controller (follow / unfollow with one call, like likes). Feed accepts `?feed=following` (only restaurants you follow, still cursor-paginated). Frontend: `toggleFollow()` API, Follow / Following ✓ button and a **followers** stat on the store page (users only), **For You / Following** tabs floating over the feed (switching tabs reloads from the top and ignores late answers from the old tab), friendly empty state on Following with a "Find restaurants" button.
+- New endpoints: `POST /api/food-partner/:id/follow` (user). Changed: `GET /api/food-partner/:id` returns `followersCount` + `isFollowing`; `GET /api/food?feed=following`.
+- Files: `backend/src/models/follow.model.js`, `backend/src/models/foodpartner.model.js`, `backend/src/middlewares/auth.middleware.js`, `backend/src/controllers/food-partner.controller.js`, `backend/src/routes/food-partner.routes.js`, `backend/src/controllers/food.controller.js`, `frontend/src/api/partner.js`, `frontend/src/api/food.js`, `frontend/src/pages/food-partner/Profile.jsx`, `frontend/src/styles/profile.css`, `frontend/src/pages/general/Home.jsx`, `frontend/src/styles/reels.css`
+- Tested: curl 9/9 (guest profile, empty following feed, follow → count 1 + isFollowing, following feed only has followed restaurant, unfollow, partner blocked, bad id). Browser 5/5 (empty Following tab, follow updates count, button state, survives refresh, Following tab shows dishes); no errors. Build + lint clean.
+- Fixed during testing: the 4 store stats overlapped on a 375px phone — labels are smaller on small screens now (checked: no overlap).
 
 ### 2026-12-03 — Phase 4.7: User profile + partner photo and banner
 - What changed:

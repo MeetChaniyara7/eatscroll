@@ -1,8 +1,9 @@
 import client from './client'
 
 // one page of food videos for the feed (cursor = _id of the last food we already have)
-export const getFoodItems = (cursor, limit = 10) =>
-    client.get("/api/food", { params: { cursor, limit } })
+// feed: "foryou" (everything) or "following" (only restaurants you follow)
+export const getFoodItems = (cursor, limit = 10, feed = "foryou") =>
+    client.get("/api/food", { params: { cursor, limit, feed } })
 
 // upload a new food video (formData has name, description, price, category, tags and video)
 // onProgress(percent) is called while the file uploads, so we can show a progress bar

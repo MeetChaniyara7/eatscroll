@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import '../../styles/profile.css'
 import { useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { getFoodPartner, uploadPartnerAvatar, uploadPartnerCover } from '../../api/partner'
+import { getFoodPartner, uploadPartnerAvatar, uploadPartnerCover, toggleFollow } from '../../api/partner'
 import { getErrorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import ProfileSkeleton from '../../components/ProfileSkeleton'
@@ -16,6 +16,24 @@ const Profile = () => {
     const [ error, setError ] = useState('')
     const [ isLoading, setIsLoading ] = useState(true)
     const [ activeTab, setActiveTab ] = useState('videos') // "videos" or "about"
+    const [ isFollowLoading, setIsFollowLoading ] = useState(false)
+
+    // follow / unfollow (only users see the button)
+    const handleFollow = async () => {
+        setIsFollowLoading(true)
+        try {
+            const response = await toggleFollow(id)
+            setProfile((prev) => ({
+                ...prev,
+                isFollowing: response.data.isFollowing,
+                followersCount: response.data.followersCount
+            }))
+        } catch (err) {
+            toast.error(getErrorMessage(err))
+        } finally {
+            setIsFollowLoading(false)
+        }
+    }
 
     useEffect(() => {
         getFoodPartner(id)
@@ -114,12 +132,27 @@ const Profile = () => {
                         <h1 className="profile-business">{profile.name}</h1>
                         <p className="profile-address">📍 {profile.address}</p>
                     </div>
+
+                    {role === "user" && (
+                        <button
+                            type="button"
+                            className={`btn ${profile.isFollowing ? 'btn-outline' : 'btn-primary'} profile-follow`}
+                            onClick={handleFollow}
+                            disabled={isFollowLoading}
+                        >
+                            {profile.isFollowing ? "Following ✓" : "+ Follow"}
+                        </button>
+                    )}
                 </div>
 
                 <div className="profile-stats" role="list" aria-label="Stats">
                     <div className="profile-stat" role="listitem">
                         <span className="profile-stat-value">{profile.totalMeals ?? 0}</span>
                         <span className="profile-stat-label">dishes</span>
+                    </div>
+                    <div className="profile-stat" role="listitem">
+                        <span className="profile-stat-value">{profile.followersCount ?? 0}</span>
+                        <span className="profile-stat-label">followers</span>
                     </div>
                     <div className="profile-stat" role="listitem">
                         <span className="profile-stat-value">{profile.totalLikes ?? 0}</span>

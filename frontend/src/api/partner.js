@@ -16,3 +16,6 @@ export const uploadPartnerCover = (file) => {
     formData.append("image", file)
     return client.post("/api/food-partner/me/cover", formData)
 }
+
+// follow / unfollow a restaurant (the same call toggles it)
+export const toggleFollow = (foodPartnerId) => client.post(`/api/food-partner/${foodPartnerId}/follow`)

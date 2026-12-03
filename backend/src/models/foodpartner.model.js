@@ -38,6 +38,10 @@ const foodPartnerSchema = new mongoose.Schema({
     },
     coverFileId: {
         type: String
+    },
+    followersCount: {
+        type: Number,
+        default: 0
     }
 }, {
     timestamps: true

@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const foodPartnerModel = require('../models/foodpartner.model');
 const foodModel = require('../models/food.model');
+const followModel = require('../models/follow.model');
 const storageService = require('../services/storage.service');
 const { v4: uuid } = require('uuid');
 
@@ -30,6 +31,13 @@ async function getFoodPartnerById(req, res) {
         totalSaves += food.savesCount;
     })
 
+    // if a user is logged in (optional login), check if they follow this restaurant
+    let isFollowing = false;
+    if (req.user) {
+        const follow = await followModel.findOne({ user: req.user._id, foodPartner: foodPartnerId })
+        isFollowing = follow !== null;
+    }
+
     res.status(200).json({
         message: "Food partner retrieved successfully",
         foodPartner: {
@@ -37,9 +45,49 @@ async function getFoodPartnerById(req, res) {
             foodItems: foodItemsByFoodPartner,
             totalMeals: foodItemsByFoodPartner.length,
             totalLikes: totalLikes,
-            totalSaves: totalSaves
+            totalSaves: totalSaves,
+            isFollowing: isFollowing
         }
 
+    });
+}
+
+
+// follow / unfollow a restaurant (the same call toggles it), like likeFood does
+async function toggleFollow(req, res) {
+
+    const foodPartnerId = req.params.id;
+
+    if (!mongoose.Types.ObjectId.isValid(foodPartnerId)) {
+        return res.status(400).json({ message: "Invalid food partner id" });
+    }
+
+    const foodPartner = await foodPartnerModel.findById(foodPartnerId)
+
+    if (!foodPartner) {
+        return res.status(404).json({ message: "Food partner not found" });
+    }
+
+    const existingFollow = await followModel.findOne({ user: req.user._id, foodPartner: foodPartnerId })
+
+    if (existingFollow) {
+        await followModel.deleteOne({ _id: existingFollow._id })
+        const updated = await foodPartnerModel.findByIdAndUpdate(foodPartnerId, { $inc: { followersCount: -1 } }, { new: true })
+
+        return res.status(200).json({
+            message: "Unfollowed",
+            isFollowing: false,
+            followersCount: updated.followersCount
+        });
+    }
+
+    await followModel.create({ user: req.user._id, foodPartner: foodPartnerId })
+    const updated = await foodPartnerModel.findByIdAndUpdate(foodPartnerId, { $inc: { followersCount: 1 } }, { new: true })
+
+    res.status(201).json({
+        message: "Following",
+        isFollowing: true,
+        followersCount: updated.followersCount
     });
 }
 
@@ -88,6 +136,7 @@ async function uploadPartnerCover(req, res) {
 
 module.exports = {
     getFoodPartnerById,
+    toggleFollow,
     uploadPartnerAvatar,
     uploadPartnerCover
 };

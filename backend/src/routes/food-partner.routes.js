@@ -20,8 +20,16 @@ router.post("/me/cover",
     foodPartnerController.uploadPartnerCover)
 
 
+/* POST /api/food-partner/:id/follow [protected, user] - follow / unfollow a restaurant */
+router.post("/:id/follow",
+    authMiddleware.authUserMiddleware,
+    foodPartnerController.toggleFollow)
+
+
 /* GET /api/food-partner/:id [public] - anyone can see a restaurant's profile */
+/* optional login: if a user is logged in, we also tell them if they follow it */
 router.get("/:id",
+    authMiddleware.authOptionalUserMiddleware,
     foodPartnerController.getFoodPartnerById)
 
 module.exports = router;

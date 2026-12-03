@@ -5,6 +5,7 @@ const storageService = require('../services/storage.service');
 const likeModel = require("../models/likes.model")
 const saveModel = require("../models/save.model")
 const commentModel = require("../models/comment.model")
+const followModel = require("../models/follow.model")
 const { v4: uuid } = require("uuid")
 const { addLikedAndSaved } = require("../utils/food.utils")
 
@@ -91,7 +92,8 @@ async function getFoodItems(req, res) {
     // and we send the next foods that are older than that one
     // GET /api/food?limit=10              -> first page
     // GET /api/food?limit=10&cursor=<id>  -> next page
-    const { cursor } = req.query;
+    // GET /api/food?feed=following        -> only restaurants this user follows
+    const { cursor, feed } = req.query;
     const limit = Math.min(Number(req.query.limit) || 10, 30); // max 30 per page
 
     const filter = {};
@@ -103,6 +105,12 @@ async function getFoodItems(req, res) {
             })
         }
         filter._id = { $lt: cursor } // older than the last food the frontend has
+    }
+
+    // "Following" tab: only foods from restaurants this user follows
+    if (feed === "following") {
+        const follows = await followModel.find({ user: req.user._id })
+        filter.foodPartner = { $in: follows.map((follow) => follow.foodPartner) }
     }
 
     // ask for one extra food: if it exists, there is another page after this one
