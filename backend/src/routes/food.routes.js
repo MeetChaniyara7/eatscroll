@@ -30,6 +30,12 @@ router.post('/',
     foodController.createFood)
 
 
+/* GET /api/food/search?q=&category=&isVeg=&minPrice=&maxPrice= [protected, user] */
+router.get('/search',
+    authMiddleware.authUserMiddleware,
+    foodController.searchFoods)
+
+
 /* GET /api/food/mine [protected, partner] - the partner's own foods (dashboard) */
 /* must be above the "/:id" routes, otherwise "mine" would be read as an id */
 router.get('/mine',

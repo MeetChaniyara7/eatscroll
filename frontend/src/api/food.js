@@ -31,3 +31,6 @@ export const updateFood = (foodId, details) => client.patch(`/api/food/${foodId}
 
 // delete a food (also removes its video, likes, saves and comments)
 export const deleteFood = (foodId) => client.delete(`/api/food/${foodId}`)
+
+// search foods: filters = { q, category, isVeg, maxPrice } (empty ones are skipped)
+export const searchFoods = (filters) => client.get("/api/food/search", { params: filters })

@@ -8,6 +8,7 @@ import FoodPartnerLogin from '../pages/auth/FoodPartnerLogin';
 import Landing from '../pages/general/Landing';
 import Home from '../pages/general/Home';
 import Saved from '../pages/general/Saved';
+import Search from '../pages/general/Search';
 import NotFound from '../pages/general/NotFound';
 import BottomNav from '../components/BottomNav';
 import PartnerNav from '../components/PartnerNav';
@@ -48,6 +49,7 @@ const AllRoutes = () => {
 
                 {/* user pages */}
                 <Route path="/feed" element={<ProtectedRoute role="user"><Home /><BottomNav /></ProtectedRoute>} />
+                <Route path="/search" element={<ProtectedRoute role="user"><Search /><BottomNav /></ProtectedRoute>} />
                 <Route path="/saved" element={<ProtectedRoute role="user"><Saved /><BottomNav /></ProtectedRoute>} />
 
                 {/* food partner pages */}

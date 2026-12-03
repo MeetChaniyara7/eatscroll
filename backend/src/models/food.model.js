@@ -56,6 +56,16 @@ const foodSchema = new mongoose.Schema({
 })
 
 
+// text index: lets us search words in the name, tags, category and description
+// weights: a match in the name counts more than a match in the description
+foodSchema.index(
+    { name: "text", tags: "text", category: "text", description: "text" },
+    { weights: { name: 10, tags: 5, category: 3, description: 1 } }
+)
+
+// normal index: we often look up foods by their food partner
+foodSchema.index({ foodPartner: 1 })
+
 const foodModel = mongoose.model("food", foodSchema);
 
 

@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const foodModel = require('../models/food.model');
+const foodPartnerModel = require('../models/foodpartner.model');
 const storageService = require('../services/storage.service');
 const likeModel = require("../models/likes.model")
 const saveModel = require("../models/save.model")
@@ -89,23 +90,76 @@ async function getFoodItems(req, res) {
         .sort({ _id: -1 })
         .populate('foodPartner', 'name')
 
+    res.status(200).json({
+        message: "Food items fetched successfully",
+        foodItems: await addLikedAndSaved(foodItems, req.user._id)
+    })
+}
+
+
+// adds isLiked and isSaved (for this user) to every food in the list
+async function addLikedAndSaved(foodItems, userId) {
+
     // find what this user has liked and saved
-    const likes = await likeModel.find({ user: req.user._id })
-    const saves = await saveModel.find({ user: req.user._id })
+    const likes = await likeModel.find({ user: userId })
+    const saves = await saveModel.find({ user: userId })
 
     const likedFoodIds = likes.map((like) => like.food.toString())
     const savedFoodIds = saves.map((save) => save.food.toString())
 
-    // add isLiked and isSaved to every food item
-    const foodItemsWithStatus = foodItems.map((food) => ({
+    return foodItems.map((food) => ({
         ...food.toObject(),
         isLiked: likedFoodIds.includes(food._id.toString()),
         isSaved: savedFoodIds.includes(food._id.toString())
     }))
+}
+
+
+// search foods by words, and filter by category, veg and price
+// GET /api/food/search?q=paneer&category=Healthy&isVeg=true&maxPrice=300
+async function searchFoods(req, res) {
+
+    const { q, category, isVeg, minPrice, maxPrice } = req.query;
+
+    // build the filter step by step, only with the options that were sent
+    const filter = {};
+
+    if (q && q.trim()) {
+        // restaurants whose name contains the words (case-insensitive)
+        // escape special characters so text like "a+b" doesn't break the search
+        const safeText = q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const matchingPartners = await foodPartnerModel.find({ name: { $regex: safeText, $options: "i" } }).select("_id")
+        const partnerIds = matchingPartners.map((partner) => partner._id)
+
+        // food matches the words (text index) OR comes from a matching restaurant
+        filter.$or = [
+            { $text: { $search: q.trim() } },
+            { foodPartner: { $in: partnerIds } }
+        ]
+    }
+
+    if (category) {
+        filter.category = category
+    }
+
+    if (isVeg === "true" || isVeg === "false") {
+        filter.isVeg = isVeg === "true"
+    }
+
+    if (minPrice || maxPrice) {
+        filter.price = {}
+        if (minPrice) filter.price.$gte = Number(minPrice) // greater than or equal
+        if (maxPrice) filter.price.$lte = Number(maxPrice) // less than or equal
+    }
+
+    const foodItems = await foodModel.find(filter)
+        .sort({ _id: -1 })
+        .limit(50)
+        .populate('foodPartner', 'name')
 
     res.status(200).json({
-        message: "Food items fetched successfully",
-        foodItems: foodItemsWithStatus
+        message: "Search results",
+        foodItems: await addLikedAndSaved(foodItems, req.user._id)
     })
 }
 
@@ -338,6 +392,7 @@ async function deleteFood(req, res) {
 
 
 module.exports = {
+    searchFoods,
     getMyFoods,
     updateFood,
     deleteFood,

@@ -1,0 +1,189 @@
+@import './theme.css';
+
+.search-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) calc(var(--nav-height) + var(--space-8));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.search-title { font-size: 1.6rem; font-weight: 800; padding-right: 48px; }
+
+/* search input with an icon */
+.search-box { position: relative; }
+
+.search-box__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .95rem;
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  padding: 13px 16px 13px 42px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  outline: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.search-box input:focus-visible { border-color: var(--color-accent); }
+
+/* filter chips */
+.filter-chips {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;           /* scroll sideways when there is no room */
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.filter-chips::-webkit-scrollbar { display: none; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-base), color var(--transition-base), border-color var(--transition-base);
+}
+
+.chip:hover { color: var(--color-text); }
+
+.chip.is-active {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.filter-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+
+.filter-select {
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.filter-clear {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.result-count { font-size: .9rem; color: var(--color-text-secondary); }
+
+/* results */
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.result-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border: none;
+  padding: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.result-card__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 300ms ease;
+}
+
+.result-card:hover .result-card__video { transform: scale(1.04); }
+
+.result-card__info {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: grid;
+  gap: 2px;
+  padding: var(--space-8) var(--space-3) var(--space-3);
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,.8));
+}
+
+.result-card__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: .95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-card__meta { font-size: .8rem; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.result-skeleton { aspect-ratio: 3 / 4; border-radius: var(--radius-md); }
+
+/* full-screen reels opened from a result */
+.search-reels { position: relative; }
+
+.search-reels__close {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 70;
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255,255,255,.25);
+  background: rgba(0,0,0,.5);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+/* the reel's store name moves down a little so it doesn't sit under the Back button */
+.search-reels .reel-top { padding-top: 60px; }
+
+@media (min-width: 700px) {
+  .result-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+  .search-page { padding: var(--space-8) var(--space-6); }
+  .result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .search-reels__close { left: calc(var(--sidebar-width) + 14px); }
+  .search-reels .reel-top { padding-top: var(--space-4); }
+}

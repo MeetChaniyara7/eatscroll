@@ -150,8 +150,8 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Food model additions:** `price`, `category`, `isVeg`, `tags`, `views`
 - [x] **Partner dashboard:** list own dishes, edit, delete (also delete from ImageKit)
 - [x] **Partner analytics:** views / likes / saves per dish with charts (`recharts`)
-- [ ] **Search:** MongoDB text index on dish + restaurant name; search page with debounce
-- [ ] **Filters:** category, veg/non-veg, price range
+- [x] **Search:** MongoDB text index on dish + restaurant name; search page with debounce
+- [x] **Filters:** category, veg/non-veg, price range
 - [ ] **Infinite scroll:** cursor-based pagination on feed
 - [ ] **User profile:** edit name + avatar, liked dishes, change password
 - [ ] **Partner profile images:** avatar + cover image upload (moved from Phase 3)
@@ -207,6 +207,13 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 4.5: Search and filters
+- What changed: Food model gets a weighted **text index** (name 10, tags 5, category 3, description 1) and an index on `foodPartner`. New `searchFoods` controller: builds the filter step by step from `q` (text index OR restaurant name match, with special characters escaped), `category`, `isVeg`, `minPrice` / `maxPrice`; max 50 results. The isLiked / isSaved code is now a shared helper `addLikedAndSaved()`. Frontend: new `hooks/useFoodActions.js` (shared like / save logic, Home now uses it), `searchFoods()` API, new `Search` page — 400 ms debounced input, category chips, veg / non-veg chips, "up to ₹" price filter, clear all, results grid, tap a result to open the reels from that dish with a Back button. Search link added to the user nav.
+- New endpoint: `GET /api/food/search?q=&category=&isVeg=&minPrice=&maxPrice=` (user).
+- Files: `backend/src/models/food.model.js`, `backend/src/controllers/food.controller.js`, `backend/src/routes/food.routes.js`, `frontend/src/hooks/useFoodActions.js`, `frontend/src/api/food.js`, `frontend/src/pages/general/Search.jsx`, `frontend/src/styles/search.css`, `frontend/src/pages/general/Home.jsx`, `frontend/src/components/BottomNav.jsx`, `frontend/src/routes/AppRoutes.jsx`
+- Tested: curl 13/13 (word, stemmed word "bowls", tag, restaurant name, category word, veg, non-veg, max price, combined filters, special characters, no results, partner blocked). Browser: typing "bowl" quickly sends **1** request (debounce works), veg + price filters, open result as reel and go back; no errors. Build + lint clean.
+- Notes: MongoDB text search matches whole words (with stemming), so "chee" won't find "Cheesy" until the word is complete; restaurant names do match partial text.
 
 ### 2026-12-03 — Phase 4.4: Partner analytics
 - What changed: `recharts` added (needed for charts). New `DishStatsChart` component: horizontal bar chart, one bar per dish, biggest first, with a Views / Likes / Saves switch, value labels at the bar ends and a hover tooltip. Dashboard shows four total tiles (views, likes, saves, comments) and the chart above the dish list. New `--color-chart` theme colour (#ea580c light / #f4700f dark) — checked with the data-viz palette validator for contrast and lightness on both backgrounds. The Dashboard page is loaded with `React.lazy` so the chart library (~440 kB) is only downloaded by partners; main bundle back to ~318 kB (no size warning).
