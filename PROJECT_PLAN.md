@@ -2,7 +2,7 @@
 
 This file tracks **what we plan to change** (phases) and **what has actually been changed** (change log).
 
-**Status:** 🟢 Phase 4 done — next: Phase 5 (Real-world features)
+**Status:** 🟢 Phase 5 done — next: Phase 6 (Engineering quality)
 **Last updated:** 2026-12-03
 
 **How to use this file**
@@ -53,7 +53,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 | 2 | Frontend foundation | Shared API client, auth context, protected routes, toasts | ✅ Done |
 | 3 | UI redesign | Make it look like a real product | ✅ Done |
 | 4 | Core features | Comments, dashboard, search, infinite scroll, profiles, follow | ✅ Done |
-| 5 | Real-world features | Ordering + payments, notifications, geo-search, reviews | ⬜ Not started |
+| 5 | Real-world features | Ordering + payments, notifications, geo-search, reviews | ✅ Done |
 | 6 | Engineering quality | Security hardening, tests, API docs, code structure | ⬜ Not started |
 | 7 | Deployment & presentation | Live demo, CI, README, resume-ready | ⬜ Not started |
 
@@ -207,6 +207,13 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 5: wrap-up
+- Phase 5 marked done. Full browser regression test from earlier phases (31 checks) still passes; frontend `npm run build` and ESLint are clean (main bundle 410 kB, the chart library stays in the lazy-loaded dashboard); every backend file passes a syntax check.
+- Test data cleaned up: 4 test users and 2 test restaurants deleted with everything they created (orders, reviews, reports, likes, comments, follows); your own "sushi" dish was not touched (0 views / likes / comments / ratings); demo data re-seeded (demo user, demo partner with a Bengaluru location, demo admin, 6 dishes). No files were uploaded to ImageKit during Phase 5 testing.
+- All new .env variables in this phase (all optional — the app works without them): backend `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` (online payments; without them only cash on delivery), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` (without them emails go to the Ethereal test inbox), `GOOGLE_CLIENT_ID`; frontend `VITE_GOOGLE_CLIENT_ID` (without them the Google button is hidden).
+- New npm packages in this phase: backend `razorpay`, `socket.io`, `nodemailer`, `google-auth-library`; frontend `socket.io-client`.
+- Files: `PROJECT_PLAN.md`, `backend/seed.js` (re-run only)
 
 ### 2026-12-03 — Phase 5.10: Admin panel
 - What changed: Users have a `role` (`"user"` / `"admin"`) and `isBanned`; food partners have `isApproved`. Admins log in on the normal user login page and get an `admin` token (no sign-up for admins: new `make-admin.js` script, `npm run make-admin -- email`). New `authAdminMiddleware` (also re-checks the role in the database). **Banned** users are refused at login, on `/me` and by every user route. **New restaurants must be approved** before they can upload (`createFood` returns 403 until then). New `report.model.js` (user, food, reason; one report per user per video) + `POST /api/food/:id/report`. The "delete a food and everything attached" code moved into one shared helper `removeFood` (`utils/food.utils.js`), used by the partner's delete and by the admin's "Remove video". New `admin.controller.js` + `admin.routes.js`: stats, restaurants (Waiting / Approved / All) with approve / unapprove (the partner gets a **live socket toast** and uploading unlocks without a refresh), reported videos grouped by video (count, reasons) with **Remove video** / **Dismiss**, users with search (special characters escaped) and **Ban** / **Unban** (admins can't be banned). Frontend: **Report** (flag) button on reels → `ReportDialog` (pick a reason), new **Admin** page (`/admin`) with number tiles and Restaurants / Reported videos / Users tabs, `PartnerApprovalBanner` on the partner dashboard and upload page, admin-aware routing (login, Google login, `ProtectedRoute`, `GuestRoute`). `seed.js` adds a demo admin, approves the demo store and also cleans demo orders / reviews / reports.
