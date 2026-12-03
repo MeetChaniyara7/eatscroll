@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 
 // the home page of each role
 const homeFor = {
-    user: "/",
+    user: "/feed",
     partner: "/create-food"
 }
 

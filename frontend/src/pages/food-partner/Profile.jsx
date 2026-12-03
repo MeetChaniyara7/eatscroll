@@ -3,12 +3,18 @@ import '../../styles/profile.css'
 import { useParams } from 'react-router-dom'
 import { getFoodPartner } from '../../api/partner'
 import { getErrorMessage } from '../../api/client'
+import { useAuth } from '../../context/AuthContext'
+import ProfileSkeleton from '../../components/ProfileSkeleton'
+import EmptyState from '../../components/EmptyState'
 
 const Profile = () => {
     const { id } = useParams()
+    const { account, role } = useAuth()
     const [ profile, setProfile ] = useState(null)
     const [ videos, setVideos ] = useState([])
     const [ error, setError ] = useState('')
+    const [ isLoading, setIsLoading ] = useState(true)
+    const [ activeTab, setActiveTab ] = useState('videos') // "videos" or "about"
 
     useEffect(() => {
         getFoodPartner(id)
@@ -19,12 +25,24 @@ const Profile = () => {
             .catch(err => {
                 setError(getErrorMessage(err))
             })
+            .finally(() => setIsLoading(false))
     }, [ id ])
+
+    // is the logged-in partner looking at their own store?
+    const isOwnStore = role === "partner" && account?._id === id
+
+    // hover a video tile to preview it, move away to stop
+    const playPreview = (e) => { e.currentTarget.play().catch(() => {}) }
+    const stopPreview = (e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0 }
+
+    if (isLoading) {
+        return <ProfileSkeleton />
+    }
 
     if (error) {
         return (
             <main className="profile-page">
-                <p className="profile-error">{error}</p>
+                <EmptyState title="Store not found" message={error} action={{ to: "/", label: "Go to home" }} />
             </main>
         )
     }
@@ -32,56 +50,121 @@ const Profile = () => {
     return (
         <main className="profile-page">
             <section className="profile-header">
-                <div className="profile-meta">
+                {/* coloured banner at the top (cover image upload comes in Phase 4) */}
+                <div className="profile-cover" aria-hidden="true" />
 
+                <div className="profile-meta">
                     {/* first letter of the business name until avatar upload is added (Phase 4) */}
                     <div className="profile-avatar profile-avatar-letter" aria-hidden="true">
-                        {profile?.name?.charAt(0).toUpperCase()}
+                        {profile.name?.charAt(0).toUpperCase()}
                     </div>
 
                     <div className="profile-info">
-                        <h1 className="profile-pill profile-business" title="Business name">
-                            {profile?.name}
-                        </h1>
-                        <p className="profile-pill profile-address" title="Address">
-                            {profile?.address}
-                        </p>
+                        <h1 className="profile-business">{profile.name}</h1>
+                        <p className="profile-address">📍 {profile.address}</p>
                     </div>
                 </div>
 
                 <div className="profile-stats" role="list" aria-label="Stats">
                     <div className="profile-stat" role="listitem">
+                        <span className="profile-stat-value">{profile.totalMeals ?? 0}</span>
                         <span className="profile-stat-label">dishes</span>
-                        <span className="profile-stat-value">{profile?.totalMeals ?? 0}</span>
                     </div>
                     <div className="profile-stat" role="listitem">
+                        <span className="profile-stat-value">{profile.totalLikes ?? 0}</span>
                         <span className="profile-stat-label">likes</span>
-                        <span className="profile-stat-value">{profile?.totalLikes ?? 0}</span>
                     </div>
                     <div className="profile-stat" role="listitem">
+                        <span className="profile-stat-value">{profile.totalSaves ?? 0}</span>
                         <span className="profile-stat-label">saves</span>
-                        <span className="profile-stat-value">{profile?.totalSaves ?? 0}</span>
                     </div>
                 </div>
             </section>
 
-            <hr className="profile-sep" />
+            {/* Videos / About tabs */}
+            <div className="profile-tabs" role="tablist">
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'videos'}
+                    className={`profile-tab ${activeTab === 'videos' ? 'is-active' : ''}`}
+                    onClick={() => setActiveTab('videos')}
+                >
+                    Videos
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'about'}
+                    className={`profile-tab ${activeTab === 'about' ? 'is-active' : ''}`}
+                    onClick={() => setActiveTab('about')}
+                >
+                    About
+                </button>
+            </div>
 
-            <section className="profile-grid" aria-label="Videos">
-                {videos.map((v) => (
-                    <div key={v._id} className="profile-grid-item">
-                        {/* Placeholder tile; replace with <video> or <img> as needed */}
+            {activeTab === 'videos' && (
+                videos.length === 0 ? (
+                    <EmptyState
+                        title="No dishes yet"
+                        message={isOwnStore ? "Upload your first dish video so diners can find you." : "This restaurant hasn't posted any videos yet."}
+                        action={isOwnStore ? { to: "/create-food", label: "Upload a dish" } : null}
+                    />
+                ) : (
+                    <section className="profile-grid" aria-label="Videos">
+                        {videos.map((v) => (
+                            <div key={v._id} className="profile-grid-item">
+                                {/* "#t=0.5" shows a frame from 0.5s as the thumbnail */}
+                                <video
+                                    className="profile-grid-video"
+                                    src={v.video + "#t=0.5"}
+                                    muted
+                                    loop
+                                    playsInline
+                                    preload="metadata"
+                                    onMouseEnter={playPreview}
+                                    onMouseLeave={stopPreview}
+                                />
+                                <div className="profile-grid-caption">
+                                    <span className="profile-grid-name">{v.name}</span>
+                                    <span className="profile-grid-likes">♥ {v.likeCount}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </section>
+                )
+            )}
 
-
-                        <video
-                            className="profile-grid-video"
-                            style={{ objectFit: 'cover', width: '100%', height: '100%' }}
-                            src={v.video} muted ></video>
-
-
+            {activeTab === 'about' && (
+                <section className="profile-about" aria-label="About">
+                    <div className="profile-about-row">
+                        <span className="profile-about-label">Address</span>
+                        <span>{profile.address}</span>
                     </div>
-                ))}
-            </section>
+                    <div className="profile-about-row">
+                        <span className="profile-about-label">Phone</span>
+                        <a href={"tel:" + profile.phone}>{profile.phone}</a>
+                    </div>
+                    <div className="profile-about-row">
+                        <span className="profile-about-label">Contact</span>
+                        <span>{profile.contactName}</span>
+                    </div>
+                    {profile.createdAt && (
+                        <div className="profile-about-row">
+                            <span className="profile-about-label">On eatscroll since</span>
+                            <span>{new Date(profile.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</span>
+                        </div>
+                    )}
+                    <a
+                        className="profile-map-link"
+                        href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(profile.address)}
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        Open in Google Maps
+                    </a>
+                </section>
+            )}
         </main>
     )
 }

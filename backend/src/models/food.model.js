@@ -12,6 +12,17 @@ const foodSchema = new mongoose.Schema({
     description: {
         type: String,
     },
+    // optional extra details (used more in Phase 4)
+    price: {
+        type: Number,
+        min: 0
+    },
+    category: {
+        type: String
+    },
+    tags: [ {
+        type: String
+    } ],
     foodPartner: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "foodpartner"

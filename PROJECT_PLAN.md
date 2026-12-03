@@ -2,7 +2,7 @@
 
 This file tracks **what we plan to change** (phases) and **what has actually been changed** (change log).
 
-**Status:** 🟢 Phase 2 done — next: Phase 3 (UI redesign)
+**Status:** 🟢 Phase 3 done — next: Phase 4 (Core features)
 **Last updated:** 2026-12-03
 
 **How to use this file**
@@ -51,7 +51,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 | 0 | Project setup & hygiene | Clean repo, git, env config, dev scripts | ✅ Done (folder rename left to user) |
 | 1 | Bug fixes & security | Make the existing app correct and safe | ✅ Done |
 | 2 | Frontend foundation | Shared API client, auth context, protected routes, toasts | ✅ Done |
-| 3 | UI redesign | Make it look like a real product | ⬜ Not started |
+| 3 | UI redesign | Make it look like a real product | ✅ Done |
 | 4 | Core features | Comments, dashboard, search, infinite scroll, profiles, follow | ⬜ Not started |
 | 5 | Real-world features | Ordering + payments, notifications, geo-search, reviews | ⬜ Not started |
 | 6 | Engineering quality | Security hardening, tests, API docs, code structure | ⬜ Not started |
@@ -124,22 +124,22 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Phase 3 — UI redesign
 **Result after this phase:** A polished, branded, responsive app that looks good in screenshots and demos.
 
-- [ ] Keep plain CSS: clean up `theme.css` variables and move existing inline styles into CSS files
-- [ ] Branding: logo, favicon, colour palette, font (Inter / Poppins)
-- [ ] Landing page for logged-out visitors (hero, phone mockup, "For Diners" / "For Restaurants")
-- [ ] Move feed to `/feed`
-- [ ] Reel redesign: restaurant avatar + name at top, dish name + price, "…more" description
-- [ ] Double-tap to like with heart animation
-- [ ] Tap to mute/unmute, video progress bar
-- [ ] Skeleton loaders for feed, saved, profile
-- [ ] Friendly empty states with illustration + call-to-action
-- [ ] Auth forms: field-level errors, show/hide password, password strength, loading spinner on submit
-- [ ] User/Partner segmented toggle on auth pages
-- [ ] Upload page: real upload progress bar, category / price / tags fields, character counter
-- [ ] Partner profile: cover image, avatar upload, real stats, Videos / About tabs, hover-preview grid
-- [ ] Desktop layout: centred reel column + sidebar nav
-- [ ] Dark / light theme toggle
-- [ ] Page transitions (`framer-motion`) + accessible focus styles
+- [x] Keep plain CSS: clean up `theme.css` variables and move existing inline styles into CSS files
+- [x] Branding: logo, favicon, colour palette, font (Inter / Poppins)
+- [x] Landing page for logged-out visitors (hero, phone mockup, "For Diners" / "For Restaurants")
+- [x] Move feed to `/feed`
+- [x] Reel redesign: restaurant avatar + name at top, dish name + price, "…more" description
+- [x] Double-tap to like with heart animation
+- [x] Tap to mute/unmute, video progress bar
+- [x] Skeleton loaders for feed, saved, profile
+- [x] Friendly empty states with illustration + call-to-action
+- [x] Auth forms: field-level errors, show/hide password, password strength, loading spinner on submit
+- [x] User/Partner segmented toggle on auth pages
+- [x] Upload page: real upload progress bar, category / price / tags fields, character counter
+- [x] Partner profile: cover banner, real stats, Videos / About tabs, hover-preview grid *(cover image + avatar **upload** moved to Phase 4 — needs a backend upload endpoint)*
+- [x] Desktop layout: centred reel column + sidebar nav
+- [x] Dark / light theme toggle
+- [x] Page transitions (CSS fade-in instead of `framer-motion` — simpler, no extra package) + accessible focus styles
 
 ---
 
@@ -154,6 +154,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [ ] **Filters:** category, veg/non-veg, price range
 - [ ] **Infinite scroll:** cursor-based pagination on feed
 - [ ] **User profile:** edit name + avatar, liked dishes, change password
+- [ ] **Partner profile images:** avatar + cover image upload (moved from Phase 3)
 - [ ] **Follow restaurants:** Follow model, follower counts, "Following" vs "For You" feed tabs
 - [ ] **View tracking:** count a view after 3+ seconds of playback; "Trending" sort
 
@@ -206,6 +207,26 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 3: UI redesign
+- What changed:
+  - **Theme (`theme.css`):** new warm orange palette — `--color-brand` #f97316 for decoration, `--color-accent` #c2410c for buttons/links (5.2:1 contrast with white text); dark theme uses #fb923c with dark button text (7.7:1). New variables: `--color-on-accent`, `--color-accent-soft`, like/save colours, skeleton colours, `--radius-lg`, `--nav-height`, `--sidebar-width`. Global `:focus-visible` ring and reduced-motion support.
+  - **Font + theme switching (`index.html`):** Inter from Google Fonts; small script sets `<html data-theme>` from localStorage (or the system setting) before the page draws. New `ThemeToggle` button (top-right on every page) saves the choice.
+  - **Branding:** `Logo` component (bowl + play icon + "eatscroll"), new favicon.
+  - **Landing page** at `/` for logged-out visitors (hero, phone mockup playing a food video, For Diners / For Restaurants cards, how-it-works). **Feed moved to `/feed`** (routes, nav, redirects, login pages updated).
+  - **Reels:** split into `ReelFeed` (autoplay + shared mute) and new `ReelItem` (one reel). Restaurant avatar + name at the top, mute button, dish name + ₹ price chip + category chip, "...more" description, **double-tap to like** with heart pop animation, **single tap mutes / unmutes**, thin progress bar.
+  - **Skeletons + empty states:** new `ReelSkeleton`, `ProfileSkeleton`, `EmptyState` (drawing + message + optional button) used on feed, saved and store pages.
+  - **Auth pages:** logo, `AuthRoleToggle` (User / Food partner segmented switch), field-level errors checked before sending, `PasswordInput` with show / hide and strength meter on register pages, spinner on submit. Inline styles on ChooseRegister / register pages moved to CSS.
+  - **Upload page:** price, category (dropdown), tags, 300-character counter, 100 MB check in the browser, **real upload progress bar** (`onUploadProgress` in `api/food.js`).
+  - **Store page:** cover banner, avatar overlapping it, stats, Videos / About tabs (address, phone, contact, joined date, Google Maps link), video thumbnails with hover preview and name / likes caption, empty state with "Upload a dish" for the owner.
+  - **Desktop (≥ 900px):** bottom nav becomes a left sidebar with the logo; reels are a centred phone-sized column; content moves right of the sidebar.
+  - Page fade-in on every route change (CSS, instead of framer-motion). Toasts follow the theme.
+  - New shared `styles/buttons.css` (`.btn`, `.btn-primary`, `.btn-outline`); removed the clashing `.btn-primary` from `create-food.css`.
+  - **Backend:** optional `price`, `category`, `tags` on the Food model; `createFood` saves them and checks price ≥ 0 and description ≤ 300 characters. Seed dishes now have prices and categories.
+- Why: Make the app look like a real product for demos, screenshots and interviews.
+- Files: `frontend/index.html`, `frontend/public/favicon.svg`, `frontend/src/App.jsx`, `App.css`, `routes/AppRoutes.jsx`, `api/food.js`, components `Logo`, `ThemeToggle`, `AuthRoleToggle`, `PasswordInput`, `ReelItem`, `ReelSkeleton`, `ProfileSkeleton`, `EmptyState` (new), `ReelFeed`, `BottomNav`, `PartnerNav`, `ProtectedRoute`, `GuestRoute`; pages `Landing` (new), `Home`, `Saved`, all `pages/auth/*`, `CreateFood`, `Profile`; styles `theme.css`, `buttons.css`, `landing.css`, `logo.css`, `theme-toggle.css`, `skeleton.css`, `empty-state.css` (new), `reels.css`, `auth-shared.css`, `create-food.css`, `profile.css`, `bottom-nav.css`; `backend/src/models/food.model.js`, `backend/src/controllers/food.controller.js`, `backend/seed.js`
+- Tested: `npm run build` + ESLint clean. 28 screenshots in headless Edge (7 pages × mobile 375px / desktop 1440px × light / dark), no console errors. Functional browser test 26/26 passed (adds landing page, double-tap like + heart, single-tap mute, theme toggle survives refresh). curl: negative / text price and 301-char description rejected with 400.
+- Notes / follow-ups: Fixed during screenshot review — store name overlapping the banner, landing glow cut off on wide screens, store tiles too tall on desktop (now 4 columns). Avatar / cover image **upload** moved to Phase 4. A real video upload (to see the progress bar fill) was not run, to avoid uploading test files to your ImageKit account — try it once by hand.
 
 ### 2026-12-03 — Phase 2: Frontend foundation
 - What changed:

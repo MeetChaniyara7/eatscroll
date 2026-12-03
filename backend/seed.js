@@ -20,31 +20,43 @@ const DEMO_PARTNER_EMAIL = "demo.partner@eatscroll.com";
 const demoFoods = [
     {
         name: "Chef's Special Platter",
+        price: 349,
+        category: "Main course",
         description: "Our signature platter, freshly made every day.",
         video: "https://videos.pexels.com/video-files/1583289/1583289-hd_712_1366_20fps.mp4"
     },
     {
         name: "Classic Street Bites",
+        price: 149,
+        category: "Street food",
         description: "Crispy, spicy and full of flavour.",
         video: "https://videos.pexels.com/video-files/3198245/3198245-hd_720_1280_50fps.mp4"
     },
     {
         name: "Fresh Garden Bowl",
+        price: 249,
+        category: "Healthy",
         description: "Light, healthy and colourful.",
         video: "https://videos.pexels.com/video-files/3298011/3298011-hd_1080_2048_25fps.mp4"
     },
     {
         name: "Cheesy Delight",
+        price: 299,
+        category: "Fast food",
         description: "Loaded with melted cheese.",
         video: "https://videos.pexels.com/video-files/4058071/4058071-hd_1080_2048_25fps.mp4"
     },
     {
         name: "Sweet Treat",
+        price: 179,
+        category: "Desserts",
         description: "The perfect dessert to end your meal.",
         video: "https://videos.pexels.com/video-files/5900834/5900834-hd_1080_2048_25fps.mp4"
     },
     {
         name: "Grill House Favourite",
+        price: 399,
+        category: "Main course",
         description: "Smoky, juicy and cooked to order.",
         video: "https://videos.pexels.com/video-files/6202680/6202680-hd_1080_1920_25fps.mp4"
     }

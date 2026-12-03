@@ -1,17 +1,18 @@
 @import './theme.css';
 
+/* Mobile: bar fixed at the bottom of the screen */
 .bottom-nav {
   position: fixed;
   left: 0; right: 0; bottom: 0;
-  height: 56px;
-   background: color-mix(in srgb, #000 35%, transparent);
-  backdrop-filter: blur(2px);
-  color: #fff;
-  border: 1px solid rgba(255,255,255,.15);
-  box-shadow: var(--shadow-md);
+  height: var(--nav-height);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  backdrop-filter: blur(10px);
   border-top: 1px solid var(--color-border);
   z-index: 50;
 }
+
+/* the logo is only shown in the desktop sidebar */
+.bottom-nav__logo { display: none; }
 
 .bottom-nav__inner {
   max-width: 720px;
@@ -29,9 +30,11 @@
   color: var(--color-text-secondary);
   text-decoration: none;
   gap: 2px;
+  transition: color var(--transition-base), background var(--transition-base);
 }
 
-.bottom-nav__item.is-active { color: var(--color-text); }
+.bottom-nav__item:hover { color: var(--color-text); }
+.bottom-nav__item.is-active { color: var(--color-accent); }
 
 /* Logout is a button, so remove the default button look */
 .bottom-nav__button {
@@ -43,9 +46,48 @@
 
 .bottom-nav__icon { line-height: 0; }
 
-.bottom-nav__label { font-size: 12px; }
+.bottom-nav__label { font-size: 12px; font-weight: 500; }
 
 /* Safe area for iOS */
 @supports(padding: max(0px)) {
   .bottom-nav { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+}
+
+/* Desktop: the same nav becomes a sidebar on the left */
+@media (min-width: 900px) {
+  .bottom-nav {
+    top: 0;
+    right: auto;
+    width: var(--sidebar-width);
+    height: 100dvh;
+    border-top: none;
+    border-right: 1px solid var(--color-border);
+    padding: var(--space-6) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .bottom-nav__logo { display: block; padding: 0 var(--space-3); }
+
+  .bottom-nav__inner {
+    margin: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .bottom-nav__item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+  }
+
+  .bottom-nav__item:hover { background: var(--color-surface-alt); }
+  .bottom-nav__item.is-active { background: var(--color-accent-soft); }
+
+  .bottom-nav__label { font-size: 1rem; }
 }

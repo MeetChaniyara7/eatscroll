@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../api/client'
 
 const Home = () => {
     const [ videos, setVideos ] = useState([])
+    const [ isLoading, setIsLoading ] = useState(true)
     // Autoplay behavior is handled inside ReelFeed
 
     useEffect(() => {
@@ -15,6 +16,7 @@ const Home = () => {
                 setVideos(response.data.foodItems)
             })
             .catch((err) => toast.error(getErrorMessage(err)))
+            .finally(() => setIsLoading(false))
     }, [])
 
     async function likeVideo(item) {
@@ -54,7 +56,9 @@ const Home = () => {
             items={videos}
             onLike={likeVideo}
             onSave={saveVideo}
-            emptyMessage="No videos available."
+            isLoading={isLoading}
+            emptyTitle="No dishes yet"
+            emptyMessage="Restaurants haven't posted any videos yet. Check back soon!"
         />
     )
 }

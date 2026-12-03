@@ -20,11 +20,34 @@ async function createFood(req, res) {
         })
     }
 
+    const { name, description, price, category, tags } = req.body;
+
+    if (description && description.length > 300) {
+        return res.status(400).json({
+            message: "Description can be at most 300 characters"
+        })
+    }
+
+    // price is optional, but if it is sent it must be a number of 0 or more
+    if (price && (isNaN(price) || Number(price) < 0)) {
+        return res.status(400).json({
+            message: "Price must be a positive number"
+        })
+    }
+
+    // tags come as one text like "spicy, veg, lunch" -> [ "spicy", "veg", "lunch" ]
+    const tagList = tags
+        ? tags.split(",").map((tag) => tag.trim().toLowerCase()).filter((tag) => tag !== "")
+        : [];
+
     const fileUploadResult = await storageService.uploadFile(req.file.buffer, uuid())
 
     const foodItem = await foodModel.create({
-        name: req.body.name,
-        description: req.body.description,
+        name: name,
+        description: description,
+        price: price ? Number(price) : undefined,
+        category: category || undefined,
+        tags: tagList,
         video: fileUploadResult.url,
         foodPartner: req.foodPartner._id
     })

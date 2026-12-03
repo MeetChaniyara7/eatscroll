@@ -6,10 +6,20 @@ import { createFood } from '../../api/food';
 import { getErrorMessage } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 
+// options for the category dropdown
+const CATEGORIES = [ "Main course", "Street food", "Fast food", "Healthy", "Desserts", "Drinks", "Breakfast" ];
+
+const MAX_DESCRIPTION_LENGTH = 300;
+const MAX_VIDEO_SIZE_MB = 100; // same limit as the backend
+
 const CreateFood = () => {
     const { account } = useAuth();
     const [ name, setName ] = useState('');
     const [ description, setDescription ] = useState('');
+    const [ price, setPrice ] = useState('');
+    const [ category, setCategory ] = useState('');
+    const [ tags, setTags ] = useState('');
+    const [ uploadProgress, setUploadProgress ] = useState(0); // 0 to 100 (%)
     const [ videoFile, setVideoFile ] = useState(null);
     const [ videoURL, setVideoURL ] = useState('');
     const [ fileError, setFileError ] = useState('');
@@ -33,6 +43,7 @@ const CreateFood = () => {
         const file = e.target.files && e.target.files[ 0 ];
         if (!file) { setVideoFile(null); setFileError(''); return; }
         if (!file.type.startsWith('video/')) { setFileError('Please select a valid video file.'); return; }
+        if (file.size > MAX_VIDEO_SIZE_MB * 1024 * 1024) { setFileError(`Video must be smaller than ${MAX_VIDEO_SIZE_MB} MB.`); return; }
         setFileError('');
         setVideoFile(file);
     };
@@ -43,6 +54,7 @@ const CreateFood = () => {
         const file = e.dataTransfer?.files?.[ 0 ];
         if (!file) { return; }
         if (!file.type.startsWith('video/')) { setFileError('Please drop a valid video file.'); return; }
+        if (file.size > MAX_VIDEO_SIZE_MB * 1024 * 1024) { setFileError(`Video must be smaller than ${MAX_VIDEO_SIZE_MB} MB.`); return; }
         setFileError('');
         setVideoFile(file);
     };
@@ -60,13 +72,18 @@ const CreateFood = () => {
 
         formData.append('name', name);
         formData.append('description', description);
+        formData.append('price', price);
+        formData.append('category', category);
+        formData.append('tags', tags);
         formData.append("video", videoFile);
 
         setSubmitError('');
+        setUploadProgress(0);
         setIsSubmitting(true);
 
         try {
-            await createFood(formData)
+            // the second argument updates the progress bar while uploading
+            await createFood(formData, setUploadProgress)
 
             toast.success("Food uploaded!");
             navigate("/food-partner/" + account._id); // go to your store page to see the new food
@@ -85,8 +102,8 @@ const CreateFood = () => {
         <div className="create-food-page">
             <div className="create-food-card">
                 <header className="create-food-header">
-                    <h1 className="create-food-title">Create Food</h1>
-                    <p className="create-food-subtitle">Upload a short video, give it a name, and add a description.</p>
+                    <h1 className="create-food-title">Upload a dish</h1>
+                    <p className="create-food-subtitle">Share a short video of your dish, give it a name, price and a description.</p>
                 </header>
 
                 <form className="create-food-form" onSubmit={onSubmit}>
@@ -157,22 +174,76 @@ const CreateFood = () => {
                         />
                     </div>
 
+                    <div className="create-food-row">
+                        <div className="field-group">
+                            <label htmlFor="foodPrice">Price (₹)</label>
+                            <input
+                                id="foodPrice"
+                                type="number"
+                                min="0"
+                                placeholder="e.g., 199"
+                                value={price}
+                                onChange={(e) => setPrice(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="field-group">
+                            <label htmlFor="foodCategory">Category</label>
+                            <select id="foodCategory" value={category} onChange={(e) => setCategory(e.target.value)}>
+                                <option value="">Choose a category</option>
+                                {CATEGORIES.map((item) => (
+                                    <option key={item} value={item}>{item}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="field-group">
+                        <label htmlFor="foodTags">Tags</label>
+                        <input
+                            id="foodTags"
+                            type="text"
+                            placeholder="e.g., spicy, veg, lunch"
+                            value={tags}
+                            onChange={(e) => setTags(e.target.value)}
+                        />
+                        <p className="small-note">Separate tags with commas.</p>
+                    </div>
+
                     <div className="field-group">
                         <label htmlFor="foodDesc">Description</label>
                         <textarea
                             id="foodDesc"
                             rows={4}
+                            maxLength={MAX_DESCRIPTION_LENGTH}
                             placeholder="Write a short description: ingredients, taste, spice level, etc."
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                         />
+                        {/* character counter, turns orange near the limit */}
+                        <p className={`char-counter ${description.length > MAX_DESCRIPTION_LENGTH - 30 ? 'is-near-limit' : ''}`}>
+                            {description.length} / {MAX_DESCRIPTION_LENGTH}
+                        </p>
                     </div>
+
+                    {/* upload progress bar */}
+                    {isSubmitting && (
+                        <div className="upload-progress" role="progressbar" aria-valuenow={uploadProgress} aria-valuemin={0} aria-valuemax={100}>
+                            <div className="upload-progress__bar">
+                                <div className="upload-progress__fill" style={{ width: uploadProgress + "%" }} />
+                            </div>
+                            <span className="upload-progress__text">
+                                {uploadProgress < 100 ? `Uploading... ${uploadProgress}%` : "Processing video..."}
+                            </span>
+                        </div>
+                    )}
 
                     {submitError && <p className="error-text" role="alert">{submitError}</p>}
 
                     <div className="form-actions">
-                        <button className="btn-primary" type="submit" disabled={isDisabled}>
-                            {isSubmitting ? 'Uploading...' : 'Save Food'}
+                        <button className="btn btn-primary" type="submit" disabled={isDisabled}>
+                            {isSubmitting && <span className="spinner" aria-hidden="true" />}
+                            {isSubmitting ? 'Uploading...' : 'Upload dish'}
                         </button>
                     </div>
                 </form>

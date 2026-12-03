@@ -9,6 +9,7 @@ body {
   height: 100%;
   width: 100%;
 }
+
 /* "Loading..." text shown while checking who is logged in */
 .page-loading {
   min-height: 100dvh;
@@ -16,4 +17,37 @@ body {
   place-items: center;
   font-family: var(--font-stack);
   color: var(--color-text-secondary);
+}
+
+/* Every page fades in a little when you open it (see AppRoutes.jsx) */
+.page-fade {
+  animation: page-fade-in 250ms ease-out;
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Small spinning circle used inside buttons while something is loading */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  display: inline-block;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* On desktop the nav becomes a sidebar on the left, so push the page content right.
+   :has() checks if the page contains a nav bar. */
+@media (min-width: 900px) {
+  body:has(.bottom-nav) #root {
+    padding-left: var(--sidebar-width);
+  }
 }

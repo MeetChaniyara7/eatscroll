@@ -1,0 +1,30 @@
+@import './theme.css';
+
+/* Friendly "nothing here yet" message */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-5);
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.empty-state__art { width: 120px; height: 100px; margin-bottom: var(--space-2); }
+
+.empty-state__title { font-size: 1.2rem; font-weight: 700; color: var(--color-text); }
+
+.empty-state__message { color: var(--color-text-secondary); font-size: .95rem; }
+
+.empty-state__action {
+  margin-top: var(--space-2);
+  padding: 10px 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.empty-state__action:hover,
+.empty-state__action:focus-visible { background: var(--color-accent-hover); color: var(--color-on-accent); }

@@ -1,10 +1,11 @@
 import React from 'react'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import UserRegister from '../pages/auth/UserRegister';
 import ChooseRegister from '../pages/auth/ChooseRegister';
 import UserLogin from '../pages/auth/UserLogin';
 import FoodPartnerRegister from '../pages/auth/FoodPartnerRegister';
 import FoodPartnerLogin from '../pages/auth/FoodPartnerLogin';
+import Landing from '../pages/general/Landing';
 import Home from '../pages/general/Home';
 import Saved from '../pages/general/Saved';
 import NotFound from '../pages/general/NotFound';
@@ -25,11 +26,16 @@ const NavForRole = () => {
     return null
 }
 
-const AppRoutes = () => {
+// all the pages of the app
+// key={location.pathname} makes the page fade in again every time the URL changes
+const AllRoutes = () => {
+    const location = useLocation()
+
     return (
-        <Router>
+        <div key={location.pathname} className="page-fade">
             <Routes>
-                {/* login / register pages: only for people who are NOT logged in */}
+                {/* landing, login and register pages: only for people who are NOT logged in */}
+                <Route path="/" element={<GuestRoute><Landing /></GuestRoute>} />
                 <Route path="/register" element={<GuestRoute><ChooseRegister /></GuestRoute>} />
                 <Route path="/user/register" element={<GuestRoute><UserRegister /></GuestRoute>} />
                 <Route path="/user/login" element={<GuestRoute><UserLogin /></GuestRoute>} />
@@ -37,7 +43,7 @@ const AppRoutes = () => {
                 <Route path="/food-partner/login" element={<GuestRoute><FoodPartnerLogin /></GuestRoute>} />
 
                 {/* user pages */}
-                <Route path="/" element={<ProtectedRoute role="user"><Home /><BottomNav /></ProtectedRoute>} />
+                <Route path="/feed" element={<ProtectedRoute role="user"><Home /><BottomNav /></ProtectedRoute>} />
                 <Route path="/saved" element={<ProtectedRoute role="user"><Saved /><BottomNav /></ProtectedRoute>} />
 
                 {/* food partner pages */}
@@ -49,6 +55,14 @@ const AppRoutes = () => {
                 {/* any other URL */}
                 <Route path="*" element={<NotFound />} />
             </Routes>
+        </div>
+    )
+}
+
+const AppRoutes = () => {
+    return (
+        <Router>
+            <AllRoutes />
         </Router>
     )
 }

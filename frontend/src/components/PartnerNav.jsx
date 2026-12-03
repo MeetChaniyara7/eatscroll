@@ -2,6 +2,7 @@ import React from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
+import Logo from './Logo'
 import '../styles/bottom-nav.css'
 
 // bottom navigation for food partners (same style as BottomNav)
@@ -22,6 +23,8 @@ const PartnerNav = () => {
 
   return (
     <nav className="bottom-nav" role="navigation" aria-label="Partner">
+      {/* logo only shows on desktop, when the nav is a sidebar */}
+      <div className="bottom-nav__logo"><Logo /></div>
       <div className="bottom-nav__inner">
         <NavLink to="/create-food" className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}>
           <span className="bottom-nav__icon" aria-hidden="true">

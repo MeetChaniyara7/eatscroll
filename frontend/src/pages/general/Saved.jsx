@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../api/client'
 
 const Saved = () => {
     const [ videos, setVideos ] = useState([])
+    const [ isLoading, setIsLoading ] = useState(true)
 
     useEffect(() => {
         getSavedFoods()
@@ -16,6 +17,8 @@ const Saved = () => {
                     name: item.food.name,
                     video: item.food.video,
                     description: item.food.description,
+                    price: item.food.price,
+                    category: item.food.category,
                     likeCount: item.food.likeCount,
                     savesCount: item.food.savesCount,
                     isSaved: true, // everything on this page is saved
@@ -24,6 +27,7 @@ const Saved = () => {
                 setVideos(savedFoods)
             })
             .catch((err) => toast.error(getErrorMessage(err)))
+            .finally(() => setIsLoading(false))
     }, [])
 
     const removeSaved = async (item) => {
@@ -41,7 +45,10 @@ const Saved = () => {
         <ReelFeed
             items={videos}
             onSave={removeSaved}
-            emptyMessage="No saved videos yet."
+            isLoading={isLoading}
+            emptyTitle="Nothing saved yet"
+            emptyMessage="Tap the bookmark on any dish to keep it here for later."
+            emptyAction={{ to: "/feed", label: "Explore dishes" }}
         />
     )
 }
