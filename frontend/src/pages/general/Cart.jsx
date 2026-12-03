@@ -4,6 +4,8 @@ import toast from 'react-hot-toast'
 import { placeOrder } from '../../api/order'
 import { getErrorMessage } from '../../api/client'
 import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
+import { payWithRazorpay } from '../../utils/payWithRazorpay'
 import EmptyState from '../../components/EmptyState'
 import '../../styles/cart.css'
 
@@ -11,7 +13,9 @@ import '../../styles/cart.css'
 const Cart = () => {
     const navigate = useNavigate()
     const { cart, total, changeQuantity, removeFromCart, clearCart } = useCart()
+    const { account } = useAuth()
     const [ address, setAddress ] = useState('')
+    const [ paymentMethod, setPaymentMethod ] = useState('cod') // "cod" or "online"
     const [ isPlacing, setIsPlacing ] = useState(false)
 
     const handlePlaceOrder = async (e) => {
@@ -26,16 +30,39 @@ const Cart = () => {
         const items = cart.items.map((item) => ({ foodId: item._id, quantity: item.quantity }))
 
         setIsPlacing(true)
+
+        // 1. save the order
+        let order;
         try {
-            await placeOrder(cart.foodPartner._id, items, address)
-            clearCart()
-            toast.success("Order placed!")
-            navigate("/orders")
+            const response = await placeOrder(cart.foodPartner._id, items, address, paymentMethod)
+            order = response.data.order
         } catch (err) {
-            toast.error(getErrorMessage(err))
-        } finally {
+            toast.error(getErrorMessage(err)) // nothing was saved, so the cart stays as it is
             setIsPlacing(false)
+            return
         }
+
+        clearCart() // the order is saved now, so the cart is done
+
+        // 2. online payment: open Razorpay's popup (our backend checks the payment before marking the order paid)
+        if (paymentMethod === "online") {
+            try {
+                const result = await payWithRazorpay(order._id, account)
+                if (result === "paid") {
+                    toast.success("Payment successful, order placed!")
+                } else {
+                    toast("Order saved. You can pay from your orders page.")
+                }
+            } catch (err) {
+                toast.error(getErrorMessage(err) + " You can pay from your orders page.")
+            }
+        } else {
+            toast.success("Order placed!")
+        }
+
+        // 3. either way, the order is on the orders page now
+        setIsPlacing(false)
+        navigate("/orders")
     }
 
     if (cart.items.length === 0) {
@@ -97,9 +124,19 @@ const Cart = () => {
                         autoComplete="street-address"
                     />
                 </label>
-                <p className="cart-note">Pay with cash when your food arrives.</p>
+                <fieldset className="cart-payment">
+                    <legend>Payment</legend>
+                    <label className={`cart-payment__option ${paymentMethod === 'cod' ? 'is-selected' : ''}`}>
+                        <input type="radio" name="paymentMethod" value="cod" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} />
+                        Cash on delivery
+                    </label>
+                    <label className={`cart-payment__option ${paymentMethod === 'online' ? 'is-selected' : ''}`}>
+                        <input type="radio" name="paymentMethod" value="online" checked={paymentMethod === 'online'} onChange={() => setPaymentMethod('online')} />
+                        Pay online (UPI / card)
+                    </label>
+                </fieldset>
                 <button type="submit" className="btn btn-primary" disabled={isPlacing}>
-                    {isPlacing ? "Placing order..." : "Place order · ₹" + total}
+                    {isPlacing ? "Please wait..." : (paymentMethod === "online" ? "Pay ₹" + total : "Place order · ₹" + total)}
                 </button>
             </form>
         </main>

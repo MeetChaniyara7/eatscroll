@@ -17,4 +17,16 @@ router.get('/mine',
     orderController.getMyOrders)
 
 
+/* POST /api/orders/:id/pay [protected, user] - start an online payment (creates the Razorpay order) */
+router.post('/:id/pay',
+    authMiddleware.authUserMiddleware,
+    orderController.payOrder)
+
+
+/* POST /api/orders/:id/verify-payment [protected, user] - check Razorpay's signature, then mark the order paid */
+router.post('/:id/verify-payment',
+    authMiddleware.authUserMiddleware,
+    orderController.verifyPayment)
+
+
 module.exports = router;

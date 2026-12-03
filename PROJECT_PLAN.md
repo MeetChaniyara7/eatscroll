@@ -165,7 +165,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 
 - [x] **Cart:** add dish to cart, quantity, cart page (single restaurant per order)
 - [x] **Orders:** `Order` model, place order, order history for users
-- [ ] **Payments:** Razorpay test mode (create order, verify signature on backend)
+- [x] **Payments:** Razorpay test mode (create order, verify signature on backend)
 - [ ] **Partner orders page:** status flow Pending → Preparing → Out for delivery → Delivered
 - [ ] **Real-time notifications (Socket.io):** new order, order status updates, likes/comments
 - [ ] **Location:** partner location with `2dsphere` index; "Restaurants near me"
@@ -207,6 +207,15 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 5.3: Razorpay payments (test mode)
+- What changed: New `services/payment.service.js` — all Razorpay code in one file, with a step-by-step comment explaining the payment flow: `isPaymentConfigured`, `createRazorpayOrder` (amount in paise), `isValidSignature` (HMAC-SHA256 of `order_id|payment_id` with the secret key, compared with `timingSafeEqual`). Orders now take `paymentMethod: "cod" | "online"` (online is refused with 503 if the keys are not set, so no unpayable orders are created) and store `razorpayOrderId` / `razorpayPaymentId`. New `payOrder` (creates the Razorpay order once, reuses it on retry, only sends the PUBLIC key to the browser) and `verifyPayment` (checks the signature against the Razorpay order id **we saved**, not one from the browser; wrong signature → `Failed`, right one → `Paid`). Frontend: `utils/payWithRazorpay.js` (loads Razorpay's checkout script only when paying, opens the popup, sends the result to the backend to verify), **Cash on delivery / Pay online** choice on the Cart page, **Pay now** button on unpaid online orders in the orders page.
+- New npm package: `razorpay` (backend) — the official SDK to create Razorpay orders.
+- New .env variables (backend, added to `.env.example`): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` — TEST keys from dashboard.razorpay.com (Test mode → API Keys). Leave empty to allow only cash on delivery.
+- New endpoints: `POST /api/orders/:id/pay` (user), `POST /api/orders/:id/verify-payment` (user). Changed: `POST /api/orders` accepts `paymentMethod`.
+- Files: `backend/src/services/payment.service.js` (new), `backend/src/models/order.model.js`, `backend/src/controllers/order.controller.js`, `backend/src/routes/order.routes.js`, `backend/.env.example`, `backend/package.json`, `frontend/src/utils/payWithRazorpay.js` (new), `frontend/src/api/order.js`, `frontend/src/pages/general/Cart.jsx`, `frontend/src/styles/cart.css`, `frontend/src/pages/general/Orders.jsx`
+- Tested: curl 12/12 (no keys → 503, bad method, fake key → Razorpay "Authentication failed" handled as 502, saved Razorpay id reused, partner blocked, wrong signature → Failed, valid signature for a different payment id refused, correct signature → Paid, pay again refused, bad id, cash order refused). Browser 10/10 with a stand-in for the popup (payment choice, start error → toast + orders page, Pay now shown, closing popup keeps Pay now, popup receives key / order id / amount / email, paid → "Paid online" and Pay now gone). Lint clean.
+- Note: real popup payments need your own Razorpay **test** keys in `backend/.env`; test cards/UPI from Razorpay's docs then work without real money.
 
 ### 2026-12-03 — Phase 5.2: Orders
 - What changed: New `order.model.js` (user, foodPartner, items with food/name/price/quantity, total, address, status `Pending → Preparing → Out for delivery → Delivered`, paymentMethod `cod`/`online`, paymentStatus `Pending`/`Paid`/`Failed`, timestamps). New `order.controller.js` with `placeOrder` (checks every item, **looks up names and prices in the database — never trusts prices sent by the browser**, all dishes must be from one restaurant, quantity 1–20, address 10–300 chars) and `getMyOrders`. Frontend: `api/order.js`, delivery address + **Place order** (cash on delivery) on the Cart page, new **Your orders** page (`/orders`) with a reusable `OrderCard` (items, total, payment, 4-step progress bar, address), **My orders** button on the profile page.

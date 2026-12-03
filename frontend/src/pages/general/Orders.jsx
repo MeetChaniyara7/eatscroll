@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { getMyOrders } from '../../api/order'
 import { getErrorMessage } from '../../api/client'
+import { useAuth } from '../../context/AuthContext'
+import { payWithRazorpay } from '../../utils/payWithRazorpay'
 import OrderCard from '../../components/OrderCard'
 import EmptyState from '../../components/EmptyState'
 import '../../styles/orders.css'
@@ -11,13 +13,34 @@ import '../../styles/skeleton.css'
 const Orders = () => {
     const [ orders, setOrders ] = useState([])
     const [ isLoading, setIsLoading ] = useState(true)
+    const [ payingId, setPayingId ] = useState(null) // order being paid right now
+    const { account } = useAuth()
 
-    useEffect(() => {
+    const loadOrders = () => {
         getMyOrders()
             .then(response => setOrders(response.data.orders))
             .catch(err => toast.error(getErrorMessage(err)))
             .finally(() => setIsLoading(false))
-    }, [])
+    }
+
+    useEffect(loadOrders, []) // load once when the page opens
+
+    // "Pay now" on an online order that was not paid yet (e.g. the popup was closed)
+    const handlePay = async (orderId) => {
+        setPayingId(orderId)
+        try {
+            const result = await payWithRazorpay(orderId, account)
+            if (result === "paid") {
+                toast.success("Payment successful!")
+                loadOrders() // show the new payment status
+            }
+        } catch (err) {
+            toast.error(getErrorMessage(err))
+            loadOrders()
+        } finally {
+            setPayingId(null)
+        }
+    }
 
     return (
         <main className="orders-page">
@@ -30,7 +53,15 @@ const Orders = () => {
             )}
 
             {orders.map((order) => (
-                <OrderCard key={order._id} order={order} title={order.foodPartner?.name || "Restaurant"} />
+                <OrderCard key={order._id} order={order} title={order.foodPartner?.name || "Restaurant"}>
+                    {order.paymentMethod === "online" && order.paymentStatus !== "Paid" && (
+                        <div className="order-card__actions">
+                            <button type="button" className="btn btn-primary" onClick={() => handlePay(order._id)} disabled={payingId !== null}>
+                                {payingId === order._id ? "Opening payment..." : "Pay now · ₹" + order.total}
+                            </button>
+                        </div>
+                    )}
+                </OrderCard>
             ))}
         </main>
     )

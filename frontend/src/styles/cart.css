@@ -114,3 +114,27 @@
 .cart-field textarea:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 
 .cart-note { margin: 0; font-size: .9rem; color: var(--color-text-secondary); }
+
+/* Cash on delivery / Pay online choice */
+.cart-payment {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cart-payment legend { font-weight: 600; margin-bottom: var(--space-2); }
+
+.cart-payment__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.cart-payment__option.is-selected { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.cart-payment__option input { accent-color: var(--color-accent); }

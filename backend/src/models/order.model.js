@@ -65,6 +65,13 @@ const orderSchema = new mongoose.Schema({
         type: String,
         enum: [ "Pending", "Paid", "Failed" ],
         default: "Pending"
+    },
+    // filled in for online payments (see services/payment.service.js)
+    razorpayOrderId: {
+        type: String
+    },
+    razorpayPaymentId: {
+        type: String
     }
 }, {
     timestamps: true
