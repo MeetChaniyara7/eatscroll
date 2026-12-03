@@ -2,7 +2,7 @@
 
 This file tracks **what we plan to change** (phases) and **what has actually been changed** (change log).
 
-**Status:** 🟡 Planning — no changes started yet
+**Status:** 🟢 Phase 0 done — next: Phase 1 (Bug fixes & security)
 **Last updated:** 2026-12-03
 
 **How to use this file**
@@ -48,7 +48,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 
 | Phase | Name | Goal | Status |
 |---|---|---|---|
-| 0 | Project setup & hygiene | Clean repo, git, env config, dev scripts | ⬜ Not started |
+| 0 | Project setup & hygiene | Clean repo, git, env config, dev scripts | ✅ Done (folder rename left to user) |
 | 1 | Bug fixes & security | Make the existing app correct and safe | ⬜ Not started |
 | 2 | Frontend foundation | Shared API client, auth context, protected routes, toasts | ⬜ Not started |
 | 3 | UI redesign | Make it look like a real product | ⬜ Not started |
@@ -62,15 +62,15 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Phase 0 — Project setup & hygiene
 **Result after this phase:** Clean, version-controlled repo that runs with one command on any machine; no secrets or large videos committed.
 
-- [ ] Rename project folder from `Youtube-project-food-view` to `eatscroll`
-- [ ] `git init`, first commit of current code (baseline)
-- [ ] Root `.gitignore`: `.env`, `node_modules`, `dist`, `vdeos/`, `venv/`
-- [ ] Move the sample MP4s out of the repo (or into a `seed/` folder that is git-ignored)
-- [ ] BE: add `nodemon` + `"dev"` / `"start"` scripts to `backend/package.json`
-- [ ] BE: read `PORT` and `CLIENT_URL` (CORS origin) from `.env`; update `.env.example`
-- [ ] FE: add `frontend/.env.example` with `VITE_API_URL`
-- [ ] BE: `npm run seed` script — creates demo user, demo partner, sample dishes
-- [ ] Make `connectDB()` exit the process if Mongo fails to connect, and start the server only after it connects
+- [ ] Rename project folder from `Youtube-project-food-view` to `eatscroll` *(user does this by hand)*
+- [x] Git baseline — repo already existed (12 commits); baseline commit `58be22f` made on top instead of re-running `git init`
+- [x] Root `.gitignore`: `.env`, `node_modules`, `dist`, `vdeos/`, `venv/`
+- [x] Stop tracking the sample MP4s in git (files kept on disk in `vdeos/`; seed uses the same videos from Pexels URLs)
+- [x] BE: add `nodemon` + `"dev"` / `"start"` scripts to `backend/package.json`
+- [x] BE: read `PORT` and `CLIENT_URL` (CORS origin) from `.env`; update `.env.example`
+- [x] FE: add `frontend/.env.example` with `VITE_API_URL`
+- [x] BE: `npm run seed` script — creates demo user, demo partner, sample dishes
+- [x] Make `connectDB()` exit the process if Mongo fails to connect, and start the server only after it connects
 
 ---
 
@@ -206,6 +206,21 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 0: Project setup & hygiene
+- What changed:
+  - Root `.gitignore` now ignores `.env`, `node_modules`, `dist`, `vdeos/`, `venv/`.
+  - Git: the folder was already a repo (12 commits, `origin` = your GitHub, `upstream` = tutorial repo), so no new `git init`. Baseline commit `58be22f` added the plan files. `.env` was confirmed never committed in any commit.
+  - `vdeos/` MP4s removed from git tracking (still on disk). They remain in the OLD commits, so the repo stays ~40 MB unless history is rewritten later (optional).
+  - Backend scripts: `npm run dev` (nodemon), `npm start`, `npm run seed`. Added `nodemon` as a dev dependency (needed for auto-restart while coding). `main` now points to `server.js`.
+  - `PORT` and `CLIENT_URL` read from `.env` with fallbacks `3000` / `http://localhost:5173`. `.env.example` updated (missing `=` fixed).
+  - `connectDB()` returns its promise and exits the process on failure; `server.js` starts listening only after MongoDB connects.
+  - New `backend/seed.js`: deletes old demo data, then creates a demo user, demo partner and 6 dishes using the same food videos from public Pexels URLs. Safe to run repeatedly.
+  - New `frontend/.env.example` with `VITE_API_URL` (axios calls switch to it in Phase 2).
+- Why: Clean repo, no secrets or big files in new commits, one-command setup, demo data for testing and for recruiters.
+- Files: `.gitignore`, `backend/package.json`, `backend/package-lock.json`, `backend/server.js`, `backend/src/app.js`, `backend/src/db/db.js`, `backend/.env.example`, `backend/seed.js`, `frontend/.env.example`, `PROJECT_PLAN.md`
+- Tested: `npm run seed` (run twice), `npm run dev` → "MongoDB connected" then "Server is running on port 3000", demo user login + `GET /api/food` work, CORS header correct, bad Mongo URL → process exits with code 1.
+- Notes / follow-ups: Folder rename to `eatscroll` left to the user. Seed dish names are generic; rename them to match the videos if you like. Nothing has been pushed to GitHub.
 
 ### 2026-12-03 — Planning: coding rules + phase prompts
 - What changed: Added the "Coding Rules" section, so the code stays beginner-friendly and in its current style. Swapped zod → simple `if` checks, Tailwind → plain CSS, removed TanStack Query and refresh tokens. Added `PHASE_PROMPTS.md` with one prompt per phase.

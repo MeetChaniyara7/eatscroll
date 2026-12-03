@@ -1,2 +1,14 @@
+# secrets (never commit these)
 .env
+
+# installed packages
 node_modules
+
+# build output
+dist
+
+# sample videos (too big for git)
+vdeos/
+
+# python virtual environment
+venv/
