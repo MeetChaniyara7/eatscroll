@@ -19,6 +19,7 @@ import ProtectedRoute from '../components/ProtectedRoute';
 import GuestRoute from '../components/GuestRoute';
 import CreateFood from '../pages/food-partner/CreateFood';
 import Profile from '../pages/food-partner/Profile';
+import PartnerOrders from '../pages/food-partner/PartnerOrders';
 import { useAuth } from '../context/AuthContext';
 
 // the dashboard uses the big chart library (recharts), so it's loaded only when a partner opens it
@@ -60,6 +61,7 @@ const AllRoutes = () => {
 
                 {/* food partner pages */}
                 <Route path="/dashboard" element={<ProtectedRoute role="partner"><Suspense fallback={<p className="page-loading">Loading...</p>}><Dashboard /></Suspense><PartnerNav /></ProtectedRoute>} />
+                <Route path="/partner/orders" element={<ProtectedRoute role="partner"><PartnerOrders /><PartnerNav /></ProtectedRoute>} />
                 <Route path="/create-food" element={<ProtectedRoute role="partner"><CreateFood /><PartnerNav /></ProtectedRoute>} />
 
                 {/* public page */}

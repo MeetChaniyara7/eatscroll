@@ -6,7 +6,7 @@ import Logo from './Logo'
 import '../styles/bottom-nav.css'
 
 // bottom navigation for food partners (same style as BottomNav)
-// links: Dashboard, Upload, My Store, Logout
+// links: Dashboard, Orders, Upload, My Store, Logout
 const PartnerNav = () => {
   const { account, logout } = useAuth()
   const navigate = useNavigate()
@@ -35,6 +35,17 @@ const PartnerNav = () => {
             </svg>
           </span>
           <span className="bottom-nav__label">Dashboard</span>
+        </NavLink>
+
+        <NavLink to="/partner/orders" className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}>
+          <span className="bottom-nav__icon" aria-hidden="true">
+            {/* receipt icon */}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/>
+              <path d="M9 8h6M9 12h6"/>
+            </svg>
+          </span>
+          <span className="bottom-nav__label">Orders</span>
         </NavLink>
 
         <NavLink to="/create-food" className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}>

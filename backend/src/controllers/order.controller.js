@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const orderModel = require('../models/order.model');
+const { ORDER_STATUSES } = require('../models/order.model');
 const foodModel = require('../models/food.model');
 const paymentService = require('../services/payment.service');
 
@@ -219,9 +220,87 @@ async function verifyPayment(req, res) {
 }
 
 
+// orders for the logged-in partner's restaurant, newest first
+// online orders only show up once they are paid (the restaurant shouldn't cook an unpaid order)
+// optional ?status=active (not delivered yet) or ?status=Delivered
+async function getPartnerOrders(req, res) {
+
+    const filter = {
+        foodPartner: req.foodPartner._id,
+        $or: [ { paymentMethod: "cod" }, { paymentStatus: "Paid" } ]
+    }
+
+    if (req.query.status === "active") {
+        filter.status = { $ne: "Delivered" }
+    } else if (req.query.status === "Delivered") {
+        filter.status = "Delivered"
+    }
+
+    const orders = await orderModel.find(filter)
+        .sort({ createdAt: -1 })
+        .populate("user", "fullName")
+
+    res.status(200).json({
+        message: "Orders fetched successfully",
+        orders
+    });
+}
+
+
+// the partner moves an order to the next step: Pending -> Preparing -> Out for delivery -> Delivered
+// body: { status }  (must be exactly the next step, no skipping and no going back)
+async function updateOrderStatus(req, res) {
+
+    const { status } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({ message: "Invalid order id" });
+    }
+
+    if (!ORDER_STATUSES.includes(status)) {
+        return res.status(400).json({ message: "Status must be one of: " + ORDER_STATUSES.join(", ") });
+    }
+
+    const order = await orderModel.findById(req.params.id)
+
+    if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+    }
+
+    // only the restaurant that received the order can change it
+    if (order.foodPartner.toString() !== req.foodPartner._id.toString()) {
+        return res.status(403).json({ message: "This order is not for your restaurant" });
+    }
+
+    if (order.paymentMethod === "online" && order.paymentStatus !== "Paid") {
+        return res.status(400).json({ message: "This order is not paid yet" });
+    }
+
+    const currentStep = ORDER_STATUSES.indexOf(order.status)
+    const nextStatus = ORDER_STATUSES[ currentStep + 1 ] // undefined if already delivered
+
+    if (status !== nextStatus) {
+        return res.status(400).json({
+            message: nextStatus ? "Next step for this order is " + nextStatus : "This order is already delivered"
+        });
+    }
+
+    order.status = status
+    await order.save()
+    await order.populate("user", "fullName")
+
+    res.status(200).json({
+        message: "Order marked as " + status,
+        order
+    });
+}
+
+
 module.exports = {
     placeOrder,
     getMyOrders,
     payOrder,
-    verifyPayment
+    verifyPayment,
+    getPartnerOrders,
+    updateOrderStatus
 }

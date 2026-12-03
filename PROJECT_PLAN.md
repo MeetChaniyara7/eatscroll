@@ -166,7 +166,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Cart:** add dish to cart, quantity, cart page (single restaurant per order)
 - [x] **Orders:** `Order` model, place order, order history for users
 - [x] **Payments:** Razorpay test mode (create order, verify signature on backend)
-- [ ] **Partner orders page:** status flow Pending → Preparing → Out for delivery → Delivered
+- [x] **Partner orders page:** status flow Pending → Preparing → Out for delivery → Delivered
 - [ ] **Real-time notifications (Socket.io):** new order, order status updates, likes/comments
 - [ ] **Location:** partner location with `2dsphere` index; "Restaurants near me"
 - [ ] **Ratings & reviews:** per dish/restaurant, average rating shown
@@ -207,6 +207,12 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 5.4: Partner orders page
+- What changed: New `getPartnerOrders` (orders for your restaurant, newest first; **online orders only appear once paid** so a restaurant never cooks an unpaid order; `?status=active` / `Delivered`) and `updateOrderStatus` (only the owning partner; the new status must be **exactly the next step** — no skipping, no going back; unpaid online orders can't be moved). The list of statuses lives in one place (`ORDER_STATUSES` in `order.model.js`). Frontend: new **Orders** page for partners (`/partner/orders`) with Active / Delivered / All tabs, the same `OrderCard` as users (title = customer name) and a **Mark as <next step>** button; delivered orders leave the Active tab. **Orders** link added to the partner nav.
+- New endpoints: `GET /api/orders/partner?status=` (partner), `PATCH /api/orders/:id/status` (partner).
+- Files: `backend/src/controllers/order.controller.js`, `backend/src/routes/order.routes.js`, `frontend/src/api/order.js`, `frontend/src/pages/food-partner/PartnerOrders.jsx` (new), `frontend/src/styles/orders.css`, `frontend/src/components/PartnerNav.jsx`, `frontend/src/routes/AppRoutes.jsx`
+- Tested: curl 13/13 (list + customer name, skip step refused, bad status, other partner 403, user 403, Pending → Preparing → Out for delivery → Delivered, after Delivered refused, 3 filters, other partner sees none, unpaid online order hidden and can't be moved). Browser 10/10 (list, customer name, each step updates pill + button, delivered leaves Active, Delivered tab, no button when delivered, 5 nav labels fit at 375px, user's orders page shows Delivered). Lint clean.
 
 ### 2026-12-03 — Phase 5.3: Razorpay payments (test mode)
 - What changed: New `services/payment.service.js` — all Razorpay code in one file, with a step-by-step comment explaining the payment flow: `isPaymentConfigured`, `createRazorpayOrder` (amount in paise), `isValidSignature` (HMAC-SHA256 of `order_id|payment_id` with the secret key, compared with `timingSafeEqual`). Orders now take `paymentMethod: "cod" | "online"` (online is refused with 503 if the keys are not set, so no unpayable orders are created) and store `razorpayOrderId` / `razorpayPaymentId`. New `payOrder` (creates the Razorpay order once, reuses it on retry, only sends the PUBLIC key to the browser) and `verifyPayment` (checks the signature against the Razorpay order id **we saved**, not one from the browser; wrong signature → `Failed`, right one → `Paid`). Frontend: `utils/payWithRazorpay.js` (loads Razorpay's checkout script only when paying, opens the popup, sends the result to the backend to verify), **Cash on delivery / Pay online** choice on the Cart page, **Pay now** button on unpaid online orders in the orders page.

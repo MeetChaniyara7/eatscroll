@@ -15,3 +15,10 @@ export const payOrder = (orderId) => client.post(`/api/orders/${orderId}/pay`)
 // ... and after paying, let the backend check Razorpay's signature
 export const verifyPayment = (orderId, razorpay_payment_id, razorpay_signature) =>
     client.post(`/api/orders/${orderId}/verify-payment`, { razorpay_payment_id, razorpay_signature })
+
+
+// partner: orders for your restaurant (status: "active", "Delivered" or "" for all)
+export const getPartnerOrders = (status) => client.get("/api/orders/partner", { params: { status } })
+
+// partner: move an order to the next step
+export const updateOrderStatus = (orderId, status) => client.patch(`/api/orders/${orderId}/status`, { status })

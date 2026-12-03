@@ -17,6 +17,19 @@ router.get('/mine',
     orderController.getMyOrders)
 
 
+/* GET /api/orders/partner?status=active|Delivered [protected, partner] - orders for your restaurant */
+/* must be above the "/:id" routes */
+router.get('/partner',
+    authMiddleware.authFoodPartnerMiddleware,
+    orderController.getPartnerOrders)
+
+
+/* PATCH /api/orders/:id/status [protected, partner] - move an order to the next step */
+router.patch('/:id/status',
+    authMiddleware.authFoodPartnerMiddleware,
+    orderController.updateOrderStatus)
+
+
 /* POST /api/orders/:id/pay [protected, user] - start an online payment (creates the Razorpay order) */
 router.post('/:id/pay',
     authMiddleware.authUserMiddleware,
