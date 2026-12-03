@@ -1,23 +1,12 @@
 import React from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
-import toast from 'react-hot-toast'
+import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Logo from './Logo'
 import '../styles/bottom-nav.css'
 
+// bottom navigation for users: Home, Search, Saved, Profile (logout is on the profile page)
 const BottomNav = () => {
-  const { logout } = useAuth()
-  const navigate = useNavigate()
-
-  const handleLogout = async () => {
-    try {
-      await logout()
-      toast.success("Logged out")
-      navigate("/user/login")
-    } catch {
-      toast.error("Could not log out, please try again")
-    }
-  }
+  const { account } = useAuth()
 
   return (
     <nav className="bottom-nav" role="navigation" aria-label="Bottom">
@@ -56,17 +45,20 @@ const BottomNav = () => {
           <span className="bottom-nav__label">Saved</span>
         </NavLink>
 
-        <button type="button" className="bottom-nav__item bottom-nav__button" onClick={handleLogout}>
+        <NavLink to="/profile" className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}>
           <span className="bottom-nav__icon" aria-hidden="true">
-            {/* logout icon */}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-              <path d="M16 17l5-5-5-5"/>
-              <path d="M21 12H9"/>
-            </svg>
+            {/* your photo, or a person icon if you don't have one */}
+            {account?.avatar ? (
+              <img className="bottom-nav__avatar" src={account.avatar} alt="" />
+            ) : (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21a8 8 0 0 1 16 0"/>
+              </svg>
+            )}
           </span>
-          <span className="bottom-nav__label">Logout</span>
-        </button>
+          <span className="bottom-nav__label">Profile</span>
+        </NavLink>
       </div>
     </nav>
   )

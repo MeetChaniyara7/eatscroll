@@ -1,0 +1,89 @@
+@import './theme.css';
+
+/* grid of dish tiles (search results, liked dishes) */
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.food-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border: none;
+  padding: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.food-card__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 300ms ease;
+}
+
+.food-card:hover .food-card__video { transform: scale(1.04); }
+
+.food-card__info {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: grid;
+  gap: 2px;
+  padding: var(--space-8) var(--space-3) var(--space-3);
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,.8));
+}
+
+.food-card__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: .95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.food-card__meta { font-size: .8rem; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* grey tile while loading */
+.food-card-skeleton { aspect-ratio: 3 / 4; border-radius: var(--radius-md); }
+
+/* full-screen reels opened from a tile */
+.reel-viewer { position: relative; }
+
+.reel-viewer__close {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 70;
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255,255,255,.25);
+  background: rgba(0,0,0,.5);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+/* the reel's store name moves down a little so it doesn't sit under the Back button */
+.reel-viewer .reel-top { padding-top: 60px; }
+
+@media (min-width: 700px) {
+  .food-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+  .food-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .reel-viewer__close { left: calc(var(--sidebar-width) + 14px); }
+  .reel-viewer .reel-top { padding-top: var(--space-4); }
+}

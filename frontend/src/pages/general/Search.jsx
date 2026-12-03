@@ -4,10 +4,10 @@ import { searchFoods } from '../../api/food'
 import { getErrorMessage } from '../../api/client'
 import { useFoodActions } from '../../hooks/useFoodActions'
 import { CATEGORIES } from '../../utils/foodOptions'
-import ReelFeed from '../../components/ReelFeed'
+import FoodGrid from '../../components/FoodGrid'
+import ReelViewer from '../../components/ReelViewer'
 import EmptyState from '../../components/EmptyState'
 import '../../styles/search.css'
-import '../../styles/reels.css'
 import '../../styles/skeleton.css'
 
 // "up to" price options for the price filter
@@ -51,15 +51,7 @@ const Search = () => {
 
   // when a result is opened, show the reels starting from that result
   if (openIndex !== null) {
-    const reelsFromHere = [ ...results.slice(openIndex), ...results.slice(0, openIndex) ]
-    return (
-      <div className="search-reels">
-        <button type="button" className="search-reels__close" onClick={() => setOpenIndex(null)} aria-label="Back to search">
-          ← Back
-        </button>
-        <ReelFeed items={reelsFromHere} onLike={likeVideo} onSave={saveVideo} />
-      </div>
-    )
+    return <ReelViewer foods={results} startIndex={openIndex} onClose={() => setOpenIndex(null)} onLike={likeVideo} onSave={saveVideo} />
   }
 
   return (
@@ -108,8 +100,8 @@ const Search = () => {
       </div>
 
       {isLoading && (
-        <div className="result-grid">
-          {[ 1, 2, 3, 4, 5, 6 ].map((n) => <span key={n} className="skeleton result-skeleton" />)}
+        <div className="food-grid">
+          {[ 1, 2, 3, 4, 5, 6 ].map((n) => <span key={n} className="skeleton food-card-skeleton" />)}
         </div>
       )}
 
@@ -120,22 +112,7 @@ const Search = () => {
       {!isLoading && results.length > 0 && (
         <>
           <p className="result-count">{results.length} {results.length === 1 ? "dish" : "dishes"}</p>
-          <div className="result-grid">
-            {results.map((food, index) => (
-              <button key={food._id} type="button" className="result-card" onClick={() => setOpenIndex(index)}>
-                <video className="result-card__video" src={food.video + "#t=0.5"} muted preload="metadata" />
-                <div className="result-card__info">
-                  <span className="result-card__name">
-                    {food.isVeg != null && <span className={`veg-mark ${food.isVeg ? 'is-veg' : 'is-nonveg'}`} aria-hidden="true" />}
-                    {food.name}
-                  </span>
-                  <span className="result-card__meta">
-                    {food.price != null && "₹" + food.price + " · "}{food.foodPartner?.name}
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
+          <FoodGrid foods={results} onOpen={setOpenIndex} />
         </>
       )}
     </main>

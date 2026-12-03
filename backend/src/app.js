@@ -5,6 +5,7 @@ const authRoutes = require('./routes/auth.routes');
 const foodRoutes = require('./routes/food.routes');
 const foodPartnerRoutes = require('./routes/food-partner.routes');
 const commentRoutes = require('./routes/comment.routes');
+const userRoutes = require('./routes/user.routes');
 const cors = require('cors');
 const { notFoundMiddleware, errorMiddleware } = require('./middlewares/error.middleware');
 
@@ -24,6 +25,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/food', foodRoutes);
 app.use('/api/food-partner', foodPartnerRoutes);
 app.use('/api/comments', commentRoutes);
+app.use('/api/user', userRoutes);
 
 // these two must stay at the end, after all routes
 app.use(notFoundMiddleware);

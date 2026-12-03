@@ -1,0 +1,143 @@
+@import './theme.css';
+@import './buttons.css';
+@import './auth-shared.css'; /* password field styles */
+@import './food-grid.css';
+
+.user-profile {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) calc(var(--nav-height) + var(--space-8));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* top card with photo, name and buttons */
+.user-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.user-avatar {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--color-brand);
+  color: #fff;
+  font: inherit;
+  font-size: 2.2rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* small "Edit" label at the bottom of the photo */
+.user-avatar__badge {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  font-size: .7rem;
+  font-weight: 600;
+  padding: 3px 0;
+  background: rgba(0,0,0,.55);
+  color: #fff;
+}
+
+.user-card__info { min-width: 0; display: grid; gap: 2px; }
+
+.user-name {
+  font-size: 1.4rem;
+  font-weight: 800;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.user-email { color: var(--color-text-secondary); font-size: .95rem; overflow-wrap: anywhere; }
+
+.user-link-button {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.user-name-form { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+.user-name-form input,
+.user-field input {
+  font: inherit;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  outline: none;
+  min-width: 0;
+}
+
+.user-name-form input { flex: 1; }
+
+.user-card__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.user-logout { color: var(--color-danger); }
+
+.user-password-form {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  max-width: 420px;
+}
+
+.user-field { display: grid; gap: 6px; }
+
+.user-field > span {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.user-field input { width: 100%; }
+
+.user-liked { display: grid; gap: var(--space-4); }
+.user-section-title { font-size: 1.05rem; font-weight: 700; }
+
+/* hides the file input but keeps it usable */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .user-profile { padding: var(--space-8) var(--space-6); }
+}

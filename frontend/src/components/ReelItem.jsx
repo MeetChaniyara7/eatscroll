@@ -94,7 +94,10 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
         {item.foodPartner && (
           <div className="reel-top">
             <Link to={"/food-partner/" + item.foodPartner._id} className="reel-store">
-              <span className="reel-store-avatar" aria-hidden="true">{item.foodPartner.name?.charAt(0).toUpperCase()}</span>
+              <span className="reel-store-avatar" aria-hidden="true">
+                {/* store photo, or the first letter of the name */}
+                {item.foodPartner.avatar ? <img src={item.foodPartner.avatar} alt="" /> : item.foodPartner.name?.charAt(0).toUpperCase()}
+              </span>
               <span className="reel-store-name">{item.foodPartner.name}</span>
             </Link>
             <button type="button" className="reel-mute" onClick={onToggleMute} aria-label={isMuted ? "Turn sound on" : "Turn sound off"}>

@@ -25,6 +25,19 @@ const foodPartnerSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true
+    },
+    // store photo and banner image (links on ImageKit) + their ids for deleting old ones
+    avatar: {
+        type: String
+    },
+    avatarFileId: {
+        type: String
+    },
+    coverImage: {
+        type: String
+    },
+    coverFileId: {
+        type: String
     }
 }, {
     timestamps: true

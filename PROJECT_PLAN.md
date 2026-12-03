@@ -153,8 +153,8 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Search:** MongoDB text index on dish + restaurant name; search page with debounce
 - [x] **Filters:** category, veg/non-veg, price range
 - [x] **Infinite scroll:** cursor-based pagination on feed
-- [ ] **User profile:** edit name + avatar, liked dishes, change password
-- [ ] **Partner profile images:** avatar + cover image upload (moved from Phase 3)
+- [x] **User profile:** edit name + avatar, liked dishes, change password
+- [x] **Partner profile images:** avatar + cover image upload (moved from Phase 3)
 - [ ] **Follow restaurants:** Follow model, follower counts, "Following" vs "For You" feed tabs
 - [ ] **View tracking:** count a view after 3+ seconds of playback; "Trending" sort
 
@@ -207,6 +207,15 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 4.7: User profile + partner photo and banner
+- What changed:
+  - **Backend:** `avatar` / `avatarFileId` on users, `avatar`, `coverImage` and their file ids on food partners. New `middlewares/upload.middleware.js` (`uploadImage`: images only, max 5 MB). New `user.controller.js` + `user.routes.js` (`/api/user`, every route needs a user login): liked foods, change name, upload photo (old photo deleted from ImageKit), change password (current password checked). `food-partner.controller.js` gets `uploadPartnerAvatar` / `uploadPartnerCover` (one shared function). `addLikedAndSaved` moved to `utils/food.utils.js` (used by two controllers now). Login responses, `/me`, the feed and search now include avatars; file ids are never sent to the browser.
+  - **Frontend:** new `UserProfile` page (`/profile`): photo with Edit (upload), edit name, change password (with strength meter), log out, grid of liked dishes that open as reels. New shared `FoodGrid` + `ReelViewer` components (Search now uses them too) and `food-grid.css`. `api/user.js`, partner image functions in `api/partner.js`. User nav: Logout replaced by **Profile** (shows your photo). Store page shows the uploaded photo / banner; the owner gets "Change photo" / "Change banner" buttons. Reels show the store photo in the top bar.
+- New endpoints: `GET /api/user/me/likes`, `PATCH /api/user/me`, `POST /api/user/me/avatar`, `PATCH /api/user/me/password` (user); `POST /api/food-partner/me/avatar`, `POST /api/food-partner/me/cover` (partner).
+- Files: `backend/src/models/user.model.js`, `backend/src/models/foodpartner.model.js`, `backend/src/middlewares/upload.middleware.js`, `backend/src/utils/food.utils.js`, `backend/src/controllers/user.controller.js`, `backend/src/routes/user.routes.js`, `backend/src/controllers/food-partner.controller.js`, `backend/src/routes/food-partner.routes.js`, `backend/src/controllers/food.controller.js`, `backend/src/controllers/auth.controller.js`, `backend/src/app.js`, `frontend/src/api/user.js`, `frontend/src/api/partner.js`, `frontend/src/pages/general/UserProfile.jsx`, `frontend/src/styles/user-profile.css`, `frontend/src/components/FoodGrid.jsx`, `frontend/src/components/ReelViewer.jsx`, `frontend/src/styles/food-grid.css`, `frontend/src/pages/general/Search.jsx`, `frontend/src/styles/search.css`, `frontend/src/components/BottomNav.jsx`, `frontend/src/styles/bottom-nav.css`, `frontend/src/pages/food-partner/Profile.jsx`, `frontend/src/styles/profile.css`, `frontend/src/components/ReelItem.jsx`, `frontend/src/styles/reels.css`, `frontend/src/routes/AppRoutes.jsx`
+- Tested: curl 16/16 (liked list, rename, empty name, non-image rejected, upload + replace photo, wrong / short / correct password change, login with new password, partner banner + photo, public profile hides file ids, user blocked from partner upload, feed includes store photo, no ImageKit delete errors). Browser 10/10 (profile, liked grid, rename, photo upload shows in page and nav, wrong-password toast, open liked dish as reel, log out, owner buttons, banner upload). All test images deleted from ImageKit afterwards. Build + lint clean.
+- Fixed during testing: `/api/auth/me` was also sending `avatarFileId` — now hidden.
 
 ### 2026-12-03 — Phase 4.6: Infinite scroll
 - What changed: `getFoodItems` now uses **cursor pagination** — `?limit=` (default 10, max 30) and `?cursor=<_id of the last food>`; asks for one extra item to know if there is another page; returns `nextCursor` (null at the end); 400 for a bad cursor. Frontend: `getFoodItems(cursor, limit)`; `ReelFeed` gets `onEndReached` + `isLoadingMore` and watches an invisible end marker with an IntersectionObserver (starts loading one screen early) and shows "Loading more dishes..."; `Home` keeps `nextCursor`, loads 5 at a time and appends new pages.

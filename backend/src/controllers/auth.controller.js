@@ -113,7 +113,8 @@ async function loginUser(req, res) {
         user: {
             _id: user._id,
             email: user.email,
-            fullName: user.fullName
+            fullName: user.fullName,
+            avatar: user.avatar
         }
     })
 }
@@ -224,7 +225,8 @@ async function loginFoodPartner(req, res) {
         foodPartner: {
             _id: foodPartner._id,
             email: foodPartner.email,
-            name: foodPartner.name
+            name: foodPartner.name,
+            avatar: foodPartner.avatar
         }
     })
 }
@@ -261,9 +263,9 @@ async function getMe(req, res) {
     let account = null;
 
     if (decoded.role === "user") {
-        account = await userModel.findById(decoded.id).select("-password")
+        account = await userModel.findById(decoded.id).select("-password -avatarFileId")
     } else if (decoded.role === "partner") {
-        account = await foodPartnerModel.findById(decoded.id).select("-password")
+        account = await foodPartnerModel.findById(decoded.id).select("-password -avatarFileId -coverFileId")
     }
 
     if (!account) {

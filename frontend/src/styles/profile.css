@@ -197,3 +197,56 @@
   .profile-business { font-size: 1.25rem; }
   .profile-stat-value { font-size: 1.3rem; }
 }
+
+/* uploaded banner image covers the orange gradient */
+.profile-cover { position: relative; }
+
+.profile-cover__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* photo + "Change photo" button */
+.profile-avatar-wrap { position: relative; width: fit-content; }
+
+.profile-avatar-img { object-fit: cover; display: block; box-shadow: var(--shadow-md); }
+
+/* small dark buttons on the banner and photo (only the owner sees them) */
+.profile-image-button {
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255,255,255,.3);
+  background: rgba(0,0,0,.55);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.profile-image-button:disabled { opacity: .7; cursor: wait; }
+
+.profile-cover__button { position: absolute; top: var(--space-3); left: var(--space-3); }
+
+.profile-avatar__button {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  font-size: .72rem;
+}
+
+/* hides the file inputs but keeps them usable */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

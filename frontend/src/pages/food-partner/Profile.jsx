@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import '../../styles/profile.css'
 import { useParams } from 'react-router-dom'
-import { getFoodPartner } from '../../api/partner'
+import toast from 'react-hot-toast'
+import { getFoodPartner, uploadPartnerAvatar, uploadPartnerCover } from '../../api/partner'
 import { getErrorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import ProfileSkeleton from '../../components/ProfileSkeleton'
@@ -31,6 +32,35 @@ const Profile = () => {
     // is the logged-in partner looking at their own store?
     const isOwnStore = role === "partner" && account?._id === id
 
+    // hidden file inputs for the owner's "Change photo" / "Change banner" buttons
+    const avatarInputRef = useRef(null)
+    const coverInputRef = useRef(null)
+    const [ uploadingType, setUploadingType ] = useState('') // "", "avatar" or "cover"
+
+    // type is "avatar" or "cover"
+    const handleImageChange = async (e, type) => {
+        const file = e.target.files[ 0 ]
+        if (!file) return
+
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error("Image must be smaller than 5 MB")
+            return
+        }
+
+        setUploadingType(type)
+        try {
+            const response = type === "avatar" ? await uploadPartnerAvatar(file) : await uploadPartnerCover(file)
+            const updated = response.data.foodPartner
+            setProfile((prev) => ({ ...prev, avatar: updated.avatar, coverImage: updated.coverImage }))
+            toast.success(response.data.message)
+        } catch (err) {
+            toast.error(getErrorMessage(err))
+        } finally {
+            setUploadingType('')
+            e.target.value = "" // so picking the same file again still works
+        }
+    }
+
     // hover a video tile to preview it, move away to stop
     const playPreview = (e) => { e.currentTarget.play().catch(() => {}) }
     const stopPreview = (e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0 }
@@ -50,14 +80,35 @@ const Profile = () => {
     return (
         <main className="profile-page">
             <section className="profile-header">
-                {/* coloured banner at the top (cover image upload comes in Phase 4) */}
-                <div className="profile-cover" aria-hidden="true" />
+                {/* banner: the uploaded image, or an orange gradient if there is none */}
+                <div className="profile-cover">
+                    {profile.coverImage && <img className="profile-cover__img" src={profile.coverImage} alt="" />}
+                    {isOwnStore && (
+                        <button type="button" className="profile-image-button profile-cover__button" onClick={() => coverInputRef.current.click()} disabled={uploadingType !== ''}>
+                            {uploadingType === 'cover' ? "Uploading..." : "Change banner"}
+                        </button>
+                    )}
+                </div>
 
                 <div className="profile-meta">
-                    {/* first letter of the business name until avatar upload is added (Phase 4) */}
-                    <div className="profile-avatar profile-avatar-letter" aria-hidden="true">
-                        {profile.name?.charAt(0).toUpperCase()}
+                    <div className="profile-avatar-wrap">
+                        {/* store photo, or the first letter of the name if there is none */}
+                        {profile.avatar
+                            ? <img className="profile-avatar profile-avatar-img" src={profile.avatar} alt="" />
+                            : <div className="profile-avatar profile-avatar-letter" aria-hidden="true">{profile.name?.charAt(0).toUpperCase()}</div>}
+                        {isOwnStore && (
+                            <button type="button" className="profile-image-button profile-avatar__button" onClick={() => avatarInputRef.current.click()} disabled={uploadingType !== ''}>
+                                {uploadingType === 'avatar' ? "..." : "Change photo"}
+                            </button>
+                        )}
                     </div>
+
+                    {isOwnStore && (
+                        <>
+                            <input ref={avatarInputRef} type="file" accept="image/*" className="visually-hidden" onChange={(e) => handleImageChange(e, "avatar")} />
+                            <input ref={coverInputRef} type="file" accept="image/*" className="visually-hidden" onChange={(e) => handleImageChange(e, "cover")} />
+                        </>
+                    )}
 
                     <div className="profile-info">
                         <h1 className="profile-business">{profile.name}</h1>

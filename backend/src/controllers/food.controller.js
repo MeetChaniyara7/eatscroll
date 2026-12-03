@@ -6,6 +6,7 @@ const likeModel = require("../models/likes.model")
 const saveModel = require("../models/save.model")
 const commentModel = require("../models/comment.model")
 const { v4: uuid } = require("uuid")
+const { addLikedAndSaved } = require("../utils/food.utils")
 
 
 // checks the food details sent by the partner (used by create and update)
@@ -108,7 +109,7 @@ async function getFoodItems(req, res) {
     const foodItems = await foodModel.find(filter)
         .sort({ _id: -1 })
         .limit(limit + 1)
-        .populate('foodPartner', 'name')
+        .populate('foodPartner', 'name avatar')
 
     const hasMore = foodItems.length > limit
     const pageItems = foodItems.slice(0, limit)
@@ -119,24 +120,6 @@ async function getFoodItems(req, res) {
         foodItems: await addLikedAndSaved(pageItems, req.user._id),
         nextCursor: nextCursor // null = no more foods
     })
-}
-
-
-// adds isLiked and isSaved (for this user) to every food in the list
-async function addLikedAndSaved(foodItems, userId) {
-
-    // find what this user has liked and saved
-    const likes = await likeModel.find({ user: userId })
-    const saves = await saveModel.find({ user: userId })
-
-    const likedFoodIds = likes.map((like) => like.food.toString())
-    const savedFoodIds = saves.map((save) => save.food.toString())
-
-    return foodItems.map((food) => ({
-        ...food.toObject(),
-        isLiked: likedFoodIds.includes(food._id.toString()),
-        isSaved: savedFoodIds.includes(food._id.toString())
-    }))
 }
 
 
@@ -180,7 +163,7 @@ async function searchFoods(req, res) {
     const foodItems = await foodModel.find(filter)
         .sort({ _id: -1 })
         .limit(50)
-        .populate('foodPartner', 'name')
+        .populate('foodPartner', 'name avatar')
 
     res.status(200).json({
         message: "Search results",
@@ -307,7 +290,7 @@ async function getSaveFood(req, res) {
         .sort({ _id: -1 })
         .populate({
             path: 'food',
-            populate: { path: 'foodPartner', select: 'name' }
+            populate: { path: 'foodPartner', select: 'name avatar' }
         });
 
     // skip saves whose food was deleted

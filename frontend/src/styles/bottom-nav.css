@@ -92,3 +92,13 @@
 
   .bottom-nav__label { font-size: 1rem; }
 }
+
+/* small round photo in the Profile link */
+.bottom-nav__avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.bottom-nav__item.is-active .bottom-nav__avatar { outline: 2px solid currentColor; outline-offset: 1px; }
