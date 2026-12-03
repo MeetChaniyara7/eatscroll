@@ -209,10 +209,11 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 Add newest entries at the top. One entry per completed task or group of related tasks.
 
 ### 2026-12-03 — Phase 4: wrap-up
-- Full browser regression test (31 checks, now including the comments drawer) passed after fixing one bug it found: on phones the new Comments button sat under the reel's text area and could not be tapped — the buttons now sit above it (, commit 36905d2).
--  now also removes demo comments, follows and anything attached to the demo dishes before re-creating them.
+- Full browser regression test (31 checks, now including the comments drawer) passed after fixing one bug it found: on phones the new Comments button sat under the reel's text area and could not be tapped — the buttons now sit above it (`reels.css`, commit 36905d2).
+- `seed.js` now also removes demo comments, follows and anything attached to the demo dishes before re-creating them.
 - Test data cleaned up: two test accounts deleted, the one test view on your own "sushi" dish reset to 0, all test images deleted from ImageKit, demo data re-seeded.
-- Files: , , 
+- Files: `frontend/src/styles/reels.css`, `backend/seed.js`, `PROJECT_PLAN.md`
+
 ### 2026-12-03 — Phase 4.9: View tracking + Trending
 - What changed: New `addView` controller (`$inc` so views sent at the same moment are all counted). Feed accepts `?feed=trending`: most viewed first, top 30 in one go (`nextCursor: null`, because cursor pages only work when sorting by `_id`). Frontend: `recordView()` API; `ReelItem` counts **one view per reel after 3 seconds of playback** (built into the reel, so it works on every page that shows reels); third feed tab **Trending**.
 - New endpoint: `POST /api/food/:id/view` (user). Changed: `GET /api/food?feed=trending`.
