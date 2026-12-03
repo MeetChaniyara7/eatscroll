@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { sendEmail, buttonEmail } = require('../services/email.service');
 const { makeEmailToken, hashEmailToken } = require('../utils/token.utils');
+const { OAuth2Client } = require('google-auth-library');
 
 
 // same cookie settings for every login / register / logout
@@ -138,12 +139,96 @@ async function loginUser(req, res) {
         })
     }
 
+    // this account was made with "Continue with Google" and has no password
+    if (!user.password) {
+        return res.status(400).json({
+            message: "This account uses Google sign-in. Use \"Continue with Google\" or reset your password."
+        })
+    }
+
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
         return res.status(400).json({
             message: "Invalid email or password"
         })
+    }
+
+    const token = createToken(user._id, "user")
+
+    res.cookie("token", token, cookieOptions)
+
+    res.status(200).json({
+        message: "User logged in successfully",
+        user: {
+            _id: user._id,
+            email: user.email,
+            fullName: user.fullName,
+            avatar: user.avatar,
+            isEmailVerified: user.isEmailVerified
+        }
+    })
+}
+
+// "Continue with Google" for users
+// HOW IT WORKS
+// 1. The Google button on our login page lets the person pick their Google account.
+// 2. Google gives the browser an "ID token" (credential): a signed message saying who they are.
+// 3. The browser sends it here. We ask google-auth-library to check Google's signature
+//    and that the token was made for OUR app (audience = our client id).
+// 4. If it's valid we find the user (or create one) and log them in with our normal cookie.
+// body: { credential }
+async function googleLoginUser(req, res) {
+
+    const { credential } = req.body;
+
+    if (!process.env.GOOGLE_CLIENT_ID) {
+        return res.status(503).json({ message: "Google sign-in is not set up yet" });
+    }
+
+    if (!credential) {
+        return res.status(400).json({ message: "Google credential is missing" });
+    }
+
+    // step 3: check the token really comes from Google and is for our app
+    let payload;
+    try {
+        const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID
+        })
+        payload = ticket.getPayload() // { sub, email, email_verified, name, picture, ... }
+    } catch (err) {
+        return res.status(401).json({ message: "Google sign-in failed, please try again" });
+    }
+
+    if (!payload.email || !payload.email_verified) {
+        return res.status(400).json({ message: "Your Google email is not verified" });
+    }
+
+    // step 4: find the user by Google id, or by email (someone who registered with a password before)
+    let user = await userModel.findOne({ googleId: payload.sub })
+
+    if (!user) {
+        user = await userModel.findOne({ email: payload.email })
+
+        if (user) {
+            // same email -> link Google to the existing account
+            user.googleId = payload.sub
+            user.isEmailVerified = true // Google already checked the email
+            if (!user.avatar && payload.picture) user.avatar = payload.picture
+            await user.save()
+        } else {
+            // first time here -> create the account (no password needed)
+            user = await userModel.create({
+                fullName: payload.name || payload.email.split("@")[ 0 ],
+                email: payload.email,
+                googleId: payload.sub,
+                avatar: payload.picture,
+                isEmailVerified: true
+            })
+        }
     }
 
     const token = createToken(user._id, "user")
@@ -470,6 +555,7 @@ module.exports = {
     resetPassword,
     registerUser,
     loginUser,
+    googleLoginUser,
     logoutUser,
     registerFoodPartner,
     loginFoodPartner,

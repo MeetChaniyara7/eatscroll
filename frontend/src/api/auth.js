@@ -32,3 +32,6 @@ export const verifyEmail = (token, role) => client.post("/api/auth/verify-email"
 export const forgotPassword = (email, role) => client.post("/api/auth/forgot-password", { email, role })
 
 export const resetPassword = (token, role, password) => client.post("/api/auth/reset-password", { token, role, password })
+
+// "Continue with Google": send Google's ID token, the backend checks it and logs the user in
+export const googleLoginUser = (credential) => client.post("/api/auth/user/google", { credential })

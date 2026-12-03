@@ -98,6 +98,11 @@ async function changePassword(req, res) {
         })
     }
 
+    // Google-only accounts have no password yet: they can set one with "Forgot password?"
+    if (!req.user.password) {
+        return res.status(400).json({ message: "Your account uses Google sign-in. Use \"Forgot password?\" on the login page to set a password." });
+    }
+
     const isPasswordValid = await bcrypt.compare(currentPassword, req.user.password);
 
     if (!isPasswordValid) {

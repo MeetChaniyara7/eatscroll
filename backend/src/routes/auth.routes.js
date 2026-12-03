@@ -10,6 +10,7 @@ router.get('/me', authController.getMe)
 // user auth APIs
 router.post('/user/register', authController.registerUser)
 router.post('/user/login', authController.loginUser)
+router.post('/user/google', authController.googleLoginUser) // "Continue with Google": { credential }
 router.post('/user/logout', authController.logoutUser)
 
 

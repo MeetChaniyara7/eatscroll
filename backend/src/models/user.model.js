@@ -11,8 +11,13 @@ const userSchema = new mongoose.Schema({
         required: true,
         unique: true,
     },
+    // empty for people who only sign in with Google
     password: {
         type: String,
+    },
+    // Google's id for this person (set when they sign in with Google)
+    googleId: {
+        type: String
     },
     // profile photo (link on ImageKit) and its id, so the old photo can be deleted when it changes
     avatar: {

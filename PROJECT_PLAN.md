@@ -171,7 +171,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Location:** partner location with `2dsphere` index; "Restaurants near me"
 - [x] **Ratings & reviews:** per dish/restaurant, average rating shown
 - [x] **Forgot password + email verification:** Nodemailer + time-limited tokens
-- [ ] **Google OAuth login**
+- [x] **Google OAuth login**
 - [ ] **Admin panel:** approve partners, handle reported videos, ban users
 
 ---
@@ -207,6 +207,15 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 5.9: Google login
+- What changed: **Continue with Google** for users with Google Identity Services. Backend: new `googleLoginUser` — checks Google's ID token with `google-auth-library` (signature + `audience` = our client id), needs a verified Google email, then finds the user by `googleId`, or **links** Google to an existing account with the same email, or creates a new account (no password, email already verified, Google photo as avatar), and logs in with the normal cookie. Step-by-step comment explains the flow. Users get a `googleId` field. Google-only accounts trying to log in with a password, or to change their password, get a clear message (they can set one with "Forgot password?"). Frontend: `GoogleLoginButton` (loads Google's script only on the login/register pages, Google draws its own button, the credential goes to our backend), shown under the form on the user login and register pages with an "or" divider; **hidden when `VITE_GOOGLE_CLIENT_ID` is empty**. Partners keep email + password.
+- New npm package: `google-auth-library` (backend) — verifies Google ID tokens.
+- New .env variables: backend `GOOGLE_CLIENT_ID`, frontend `VITE_GOOGLE_CLIENT_ID` (the same OAuth "Web application" client id; add `http://localhost:5173` to its Authorized JavaScript origins). Both added to the `.env.example` files.
+- New endpoint: `POST /api/auth/user/google` `{ credential }`.
+- Files: `backend/src/controllers/auth.controller.js`, `backend/src/routes/auth.routes.js`, `backend/src/models/user.model.js`, `backend/src/controllers/user.controller.js`, `backend/.env.example`, `backend/package.json`, `frontend/src/components/GoogleLoginButton.jsx` (new), `frontend/src/api/auth.js`, `frontend/src/pages/auth/UserLogin.jsx`, `frontend/src/pages/auth/UserRegister.jsx`, `frontend/src/styles/auth-shared.css`, `frontend/.env.example`
+- Tested: curl 11/11 with Google's token check replaced by a stand-in (not set up → 503, bad token → 401, missing credential, unverified Google email refused, new account created + verified + photo, cookie works, password login and change password on a Google account give a clear message, signing in again doesn't create a duplicate, an existing email account gets linked and keeps its name and password). Browser 9/9 with a stand-in for Google's script (button + divider on login and register, initialised with the client id, sign-in → feed + welcome toast, no verify banner, no button for partners) and the button is hidden when no client id is set. Lint clean.
+- Note: to use real Google sign-in, create an OAuth client id in Google Cloud Console and put it in both `.env` files.
 
 ### 2026-12-03 — Phase 5.8: Forgot password + email verification
 - What changed: New `services/email.service.js` (Nodemailer): uses the SMTP server from `.env` if set, otherwise a free **Ethereal** test inbox (emails aren't really delivered; a preview link is printed in the terminal). New `utils/token.utils.js`: random 32-byte tokens; **only a SHA-256 hash is saved** in the database. Users and partners get `isEmailVerified` + token/expiry fields (`select: false`, so they are never sent to the browser). New `authAnyMiddleware` (works for users and partners). Controllers: registration emails a verify link in the background (24 h), `resendVerification`, `verifyEmail`, `forgotPassword` (30-minute link; **same answer whether the email exists or not**, so the form can't be used to find accounts), `resetPassword` (link works once; also marks the email verified). In development the API also returns `emailPreviewUrl` so you can open the test email (never in production). Frontend: **Forgot password?** link on both login pages, new **Forgot password**, **Reset password** (new + confirm, strength bar) and **Verify email** pages, `VerifyEmailBanner` (with Resend) on the user profile and the partner dashboard. Demo accounts are marked verified in `seed.js`.

@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import Logo from '../../components/Logo';
 import AuthRoleToggle from '../../components/AuthRoleToggle';
 import PasswordInput from '../../components/PasswordInput';
+import GoogleLoginButton from '../../components/GoogleLoginButton';
 
 const UserRegister = () => {
 
@@ -91,6 +92,7 @@ const UserRegister = () => {
                         {isSubmitting ? "Creating account..." : "Sign Up"}
                     </button>
                 </form>
+        <GoogleLoginButton />
                 <div className="auth-alt-action">
                     Already have an account? <Link to="/user/login">Sign in</Link>
                 </div>
