@@ -256,3 +256,6 @@
 
 /* Follow button next to the store name */
 .profile-follow { justify-self: start; }
+
+/* owner: "Use my current location" button in the About tab */
+.profile-location-button { justify-self: start; margin-top: var(--space-2); }

@@ -42,10 +42,25 @@ const foodPartnerSchema = new mongoose.Schema({
     followersCount: {
         type: Number,
         default: 0
+    },
+    // where the restaurant is, in MongoDB's "GeoJSON Point" format
+    // careful: coordinates are [ longitude, latitude ] (longitude first!)
+    location: {
+        type: {
+            type: String,
+            enum: [ "Point" ]
+        },
+        coordinates: {
+            type: [ Number ],
+            default: undefined // no location until the partner sets one
+        }
     }
 }, {
     timestamps: true
 })
+
+// 2dsphere index: lets MongoDB find restaurants near a point on the map (used by "Near me")
+foodPartnerSchema.index({ location: "2dsphere" })
 
 const foodPartnerModel = mongoose.model("foodpartner", foodPartnerSchema);
 

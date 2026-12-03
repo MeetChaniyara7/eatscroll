@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { searchFoods } from '../../api/food'
 import { getErrorMessage } from '../../api/client'
@@ -8,6 +9,7 @@ import FoodGrid from '../../components/FoodGrid'
 import ReelViewer from '../../components/ReelViewer'
 import EmptyState from '../../components/EmptyState'
 import '../../styles/search.css'
+import '../../styles/near-me.css'
 import '../../styles/skeleton.css'
 
 // "up to" price options for the price filter
@@ -57,6 +59,7 @@ const Search = () => {
   return (
     <main className="search-page">
       <h1 className="search-title">Search</h1>
+      <Link to="/nearby" className="near-link">📍 Restaurants near me</Link>
 
       <div className="search-box">
         <span className="search-box__icon" aria-hidden="true">🔍</span>

@@ -168,7 +168,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Payments:** Razorpay test mode (create order, verify signature on backend)
 - [x] **Partner orders page:** status flow Pending → Preparing → Out for delivery → Delivered
 - [x] **Real-time notifications (Socket.io):** new order, order status updates, likes/comments
-- [ ] **Location:** partner location with `2dsphere` index; "Restaurants near me"
+- [x] **Location:** partner location with `2dsphere` index; "Restaurants near me"
 - [ ] **Ratings & reviews:** per dish/restaurant, average rating shown
 - [ ] **Forgot password + email verification:** Nodemailer + time-limited tokens
 - [ ] **Google OAuth login**
@@ -207,6 +207,12 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 5.6: Location + "Restaurants near me"
+- What changed: Food partners have a `location` (GeoJSON Point, `[longitude, latitude]`) with a **`2dsphere` index**. New `updatePartnerLocation` (checks the numbers are on the map) and `getNearbyPartners` (`$geoNear` aggregation: closest first, distance in metres, radius default 10 km / max 50 km, at most 30 results, only public fields). Frontend: `utils/getCurrentPosition.js` (browser geolocation wrapped in a promise, friendly message if blocked), new **Restaurants near me** page (`/nearby`, users) with 5 / 10 / 25 km choice (remembers the position, so changing the distance doesn't ask again), cards with photo, address and distance ("1.3 km"), linking to the store; **📍 Restaurants near me** link on the Search page; store owners get a **Use my current location** button in the About tab of their store page. Demo partner gets a Bengaluru location in `seed.js`.
+- New endpoints: `PATCH /api/food-partner/me/location` (partner), `GET /api/food-partner/nearby?lat=&lng=&km=` (public).
+- Files: `backend/src/models/foodpartner.model.js`, `backend/src/controllers/food-partner.controller.js`, `backend/src/routes/food-partner.routes.js`, `backend/seed.js`, `frontend/src/api/partner.js`, `frontend/src/utils/getCurrentPosition.js` (new), `frontend/src/pages/general/NearMe.jsx` (new), `frontend/src/styles/near-me.css` (new), `frontend/src/pages/general/Search.jsx`, `frontend/src/pages/food-partner/Profile.jsx`, `frontend/src/styles/profile.css`, `frontend/src/routes/AppRoutes.jsx`
+- Tested: curl 11/11 (missing / off-map values, user blocked, save, store 1.3 km away found, 1 km radius finds nothing, Pune store only found from Pune, radius capped at 50 km, bad lat, no private fields, store page still works). Browser 11/11 with a fake device location (Search link, store listed with "1.3 km", far store hidden, radius change reuses position, card opens store, blocked permission shows a clear message, owner sees "Set ✓" and can update). Lint clean.
 
 ### 2026-12-03 — Phase 5.5: Real-time notifications (Socket.io)
 - What changed: New `backend/src/socket.js` (all socket code in one file, with a step-by-step comment): reads the login cookie on connect (guests are refused), puts every tab of an account in its own room (`user:<id>` / `partner:<id>`), and exports `notifyUser` / `notifyPartner` (do nothing if sockets aren't started, so controllers can't crash because of them). `server.js` now creates the http server itself so Socket.io can share it. Events: **`order:new`** → partner (cash orders at once, online orders after the payment is verified), **`order:status`** → user when the partner moves the order on, **`food:liked`** and **`food:commented`** → partner. Frontend: one small helper `src/socket.js` (`connectSocket` / `disconnectSocket`, one shared connection), `SocketNotifications` component in `App.jsx` shows every event as a toast and closes the connection on logout / account change; the partner Orders page adds new orders to the top live, the user Orders page updates the status live.

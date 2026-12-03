@@ -119,6 +119,8 @@ async function seed() {
         contactName: "Demo Owner",
         phone: "9999999999",
         address: "123 Food Street, Demo City",
+        // somewhere in central Bengaluru, so the demo store shows up on "Near me"
+        location: { type: "Point", coordinates: [ 77.5946, 12.9716 ] },
         email: DEMO_PARTNER_EMAIL,
         password: hashedPassword
     })

@@ -1,0 +1,102 @@
+@import './theme.css';
+@import './buttons.css';
+
+.near-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) calc(var(--nav-height) + var(--space-8));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.near-title { margin: 0; font-size: 1.6rem; padding-right: 48px; }
+
+/* 5 km / 10 km / 25 km */
+.near-radius { display: flex; gap: var(--space-2); }
+
+.near-radius__option {
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.near-radius__option.is-active { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+
+.near-start {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.near-start p { margin: 0; color: var(--color-text-secondary); }
+
+.near-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.near-list[aria-busy="true"] { opacity: .5; }
+
+/* one restaurant: photo | name + address | distance */
+.near-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--transition-base);
+}
+
+.near-card:hover { border-color: var(--color-accent); }
+
+.near-card__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--color-brand);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.near-card__avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.near-card__info { display: grid; gap: 2px; min-width: 0; }
+.near-card__name { font-weight: 700; }
+.near-card__address { font-size: .85rem; color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.near-card__distance { font-weight: 700; color: var(--color-accent); white-space: nowrap; }
+
+@media (min-width: 900px) {
+  .near-page { padding: var(--space-8) var(--space-6); }
+}
+
+.near-start .error-text { margin: 0; color: var(--color-danger); font-size: .9rem; }
+
+/* "Near me" link on the Search page */
+.near-link {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: var(--space-1);
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.near-link:hover { text-decoration: underline; }

@@ -134,8 +134,73 @@ async function uploadPartnerCover(req, res) {
     return uploadPartnerImage(req, res, "cover")
 }
 
+// the partner saves where the restaurant is (from the browser's location)
+// body: { latitude, longitude }
+async function updatePartnerLocation(req, res) {
+
+    const latitude = Number(req.body.latitude);
+    const longitude = Number(req.body.longitude);
+
+    if (req.body.latitude == null || req.body.longitude == null || isNaN(latitude) || isNaN(longitude)) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+    }
+
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+        return res.status(400).json({ message: "That location is not on the map" });
+    }
+
+    const foodPartner = await foodPartnerModel.findByIdAndUpdate(req.foodPartner._id, {
+        location: {
+            type: "Point",
+            coordinates: [ longitude, latitude ] // GeoJSON: longitude first
+        }
+    }, { new: true }).select("-password -avatarFileId -coverFileId")
+
+    res.status(200).json({
+        message: "Store location saved",
+        foodPartner
+    });
+}
+
+
+// restaurants near a point, closest first
+// GET /api/food-partner/nearby?lat=12.97&lng=77.59&km=10
+async function getNearbyPartners(req, res) {
+
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    const km = Math.min(Number(req.query.km) || 10, 50); // default 10 km, at most 50 km
+
+    if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        return res.status(400).json({ message: "Please send a valid lat and lng" });
+    }
+
+    // $geoNear uses the 2dsphere index and also tells us how far away each restaurant is
+    // (it must be the first step of the aggregation)
+    const partners = await foodPartnerModel.aggregate([
+        {
+            $geoNear: {
+                near: { type: "Point", coordinates: [ lng, lat ] },
+                distanceField: "distance",  // metres, added to every result
+                maxDistance: km * 1000,      // metres
+                spherical: true
+            }
+        },
+        { $limit: 30 },
+        // only send what the page needs (never the password or email)
+        { $project: { name: 1, avatar: 1, address: 1, followersCount: 1, distance: 1 } }
+    ])
+
+    res.status(200).json({
+        message: "Nearby restaurants",
+        foodPartners: partners
+    });
+}
+
 module.exports = {
     getFoodPartnerById,
+    updatePartnerLocation,
+    getNearbyPartners,
     toggleFollow,
     uploadPartnerAvatar,
     uploadPartnerCover

@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react'
 import '../../styles/profile.css'
 import { useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { getFoodPartner, uploadPartnerAvatar, uploadPartnerCover, toggleFollow } from '../../api/partner'
+import { getFoodPartner, uploadPartnerAvatar, uploadPartnerCover, toggleFollow, updatePartnerLocation } from '../../api/partner'
+import { getCurrentPosition } from '../../utils/getCurrentPosition'
 import { getErrorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import ProfileSkeleton from '../../components/ProfileSkeleton'
@@ -76,6 +77,22 @@ const Profile = () => {
         } finally {
             setUploadingType('')
             e.target.value = "" // so picking the same file again still works
+        }
+    }
+
+    // owner: save this device's location as the store location (so diners find it in "Near me")
+    const [ isSavingLocation, setIsSavingLocation ] = useState(false)
+    const handleSetLocation = async () => {
+        setIsSavingLocation(true)
+        try {
+            const { latitude, longitude } = await getCurrentPosition()
+            const response = await updatePartnerLocation(latitude, longitude)
+            setProfile((prev) => ({ ...prev, location: response.data.foodPartner.location }))
+            toast.success(response.data.message)
+        } catch (err) {
+            toast.error(err.response ? getErrorMessage(err) : err.message)
+        } finally {
+            setIsSavingLocation(false)
         }
     }
 
@@ -237,6 +254,15 @@ const Profile = () => {
                         <div className="profile-about-row">
                             <span className="profile-about-label">On eatscroll since</span>
                             <span>{new Date(profile.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</span>
+                        </div>
+                    )}
+                    {isOwnStore && (
+                        <div className="profile-about-row">
+                            <span className="profile-about-label">Map location</span>
+                            <span>{profile.location?.coordinates ? "Set ✓ (diners can find you in “Near me”)" : "Not set yet"}</span>
+                            <button type="button" className="btn btn-outline profile-location-button" onClick={handleSetLocation} disabled={isSavingLocation}>
+                                {isSavingLocation ? "Saving..." : (profile.location?.coordinates ? "Update to my current location" : "📍 Use my current location")}
+                            </button>
                         </div>
                     )}
                     <a

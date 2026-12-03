@@ -19,3 +19,11 @@ export const uploadPartnerCover = (file) => {
 
 // follow / unfollow a restaurant (the same call toggles it)
 export const toggleFollow = (foodPartnerId) => client.post(`/api/food-partner/${foodPartnerId}/follow`)
+
+// partner: save the store's location (from the browser)
+export const updatePartnerLocation = (latitude, longitude) =>
+    client.patch("/api/food-partner/me/location", { latitude, longitude })
+
+// restaurants near a point, closest first (km = search radius)
+export const getNearbyPartners = (lat, lng, km) =>
+    client.get("/api/food-partner/nearby", { params: { lat, lng, km } })
