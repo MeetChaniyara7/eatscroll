@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import axios from 'axios';
+import toast from 'react-hot-toast';
 import '../../styles/create-food.css';
 import { useNavigate } from 'react-router-dom';
+import { createFood } from '../../api/food';
+import { getErrorMessage } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
 
 const CreateFood = () => {
+    const { account } = useAuth();
     const [ name, setName ] = useState('');
     const [ description, setDescription ] = useState('');
     const [ videoFile, setVideoFile ] = useState(null);
@@ -62,14 +66,13 @@ const CreateFood = () => {
         setIsSubmitting(true);
 
         try {
-            await axios.post("http://localhost:3000/api/food", formData, {
-                withCredentials: true,
-            })
+            await createFood(formData)
 
-            navigate("/"); // Redirect to home or another page after successful creation
+            toast.success("Food uploaded!");
+            navigate("/food-partner/" + account._id); // go to your store page to see the new food
         } catch (err) {
             // show the message sent by the backend, or a default one
-            setSubmitError(err.response?.data?.message || "Upload failed, please try again");
+            setSubmitError(getErrorMessage(err));
         } finally {
             setIsSubmitting(false);
         }

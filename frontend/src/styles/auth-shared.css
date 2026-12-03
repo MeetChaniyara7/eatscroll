@@ -79,7 +79,7 @@ form.auth-form { display: flex; flex-direction: column; gap: var(--space-4); }
 .two-col { display: flex; gap: var(--space-4); }
 .two-col .field-group { flex: 1 1 0; min-width: 0; }
 
-button.auth-submit {
+.auth-submit {
   margin-top: var(--space-2);
   background: var(--color-accent);
   color: #fff;
@@ -97,9 +97,9 @@ button.auth-submit {
   transition: background var(--transition-base), transform var(--transition-base), box-shadow var(--transition-base);
 }
 
-button.auth-submit:hover { background: var(--color-accent-hover); }
-button.auth-submit:active { transform: translateY(1px); }
-button.auth-submit:focus-visible { outline: 2px solid var(--color-accent-hover); outline-offset: 2px; }
+.auth-submit:hover { background: var(--color-accent-hover); }
+.auth-submit:active { transform: translateY(1px); }
+.auth-submit:focus-visible { outline: 2px solid var(--color-accent-hover); outline-offset: 2px; }
 
 .auth-alt-action {
   text-align: center;
@@ -110,6 +110,9 @@ button.auth-submit:focus-visible { outline: 2px solid var(--color-accent-hover);
 .auth-alt-action a { font-weight: 600; }
 
 .small-note { font-size: .7rem; color: var(--color-text-secondary); line-height: 1.2; }
+
+/* "Go to home" link on the 404 page looks like the submit button */
+.not-found-link { text-decoration: none; text-align: center; }
 
 /* Error message shown under the form */
 .error-text { color: var(--color-danger); font-size: .85rem; text-align: center; }

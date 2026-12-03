@@ -2,7 +2,7 @@
 
 This file tracks **what we plan to change** (phases) and **what has actually been changed** (change log).
 
-**Status:** 🟢 Phase 1 done — next: Phase 2 (Frontend foundation)
+**Status:** 🟢 Phase 2 done — next: Phase 3 (UI redesign)
 **Last updated:** 2026-12-03
 
 **How to use this file**
@@ -50,7 +50,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 |---|---|---|---|
 | 0 | Project setup & hygiene | Clean repo, git, env config, dev scripts | ✅ Done (folder rename left to user) |
 | 1 | Bug fixes & security | Make the existing app correct and safe | ✅ Done |
-| 2 | Frontend foundation | Shared API client, auth context, protected routes, toasts | ⬜ Not started |
+| 2 | Frontend foundation | Shared API client, auth context, protected routes, toasts | ✅ Done |
 | 3 | UI redesign | Make it look like a real product | ⬜ Not started |
 | 4 | Core features | Comments, dashboard, search, infinite scroll, profiles, follow | ⬜ Not started |
 | 5 | Real-world features | Ordering + payments, notifications, geo-search, reviews | ⬜ Not started |
@@ -108,16 +108,16 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Phase 2 — Frontend foundation
 **Result after this phase:** Login survives page refresh, pages are protected by role, and every action gives feedback.
 
-- [ ] Shared `src/api/client.js` axios instance using `VITE_API_URL` + `withCredentials`
-- [ ] Move all API calls into `src/api/*.js` (auth, food, partner)
-- [ ] BE: `GET /api/auth/me` endpoint (returns current user/partner + role)
-- [ ] `AuthContext` + `useAuth()` hook (user, role, login, logout, loading)
-- [ ] `ProtectedRoute` with role checks (user-only, partner-only)
-- [ ] Redirect logged-out users to login; redirect logged-in users away from auth pages
-- [ ] Logout button (user + partner)
-- [ ] Toast notifications (`sonner` or `react-hot-toast`)
-- [ ] Partner navigation (Dashboard / Upload / Profile)
-- [ ] 404 Not Found page
+- [x] Shared `src/api/client.js` axios instance using `VITE_API_URL` + `withCredentials`
+- [x] Move all API calls into `src/api/*.js` (auth, food, partner)
+- [x] BE: `GET /api/auth/me` endpoint (returns current user/partner + role)
+- [x] `AuthContext` + `useAuth()` hook (user, role, login, logout, loading)
+- [x] `ProtectedRoute` with role checks (user-only, partner-only)
+- [x] Redirect logged-out users to login; redirect logged-in users away from auth pages
+- [x] Logout button (user + partner)
+- [x] Toast notifications (`sonner` or `react-hot-toast`)
+- [x] Partner navigation (Upload / My Store / Logout) — Dashboard link comes with the dashboard in Phase 4
+- [x] 404 Not Found page
 
 ---
 
@@ -206,6 +206,23 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 2: Frontend foundation
+- What changed:
+  - **Backend:** new `GET /api/auth/me` (`getMe` in `auth.controller.js`) — reads the cookie, returns `{ role, account }` without the password, or 401.
+  - **API layer:** `src/api/client.js` (one axios instance, `baseURL` from `VITE_API_URL`, `withCredentials`, plus `getErrorMessage()`), and `src/api/auth.js`, `food.js`, `partner.js` with small named functions. No page uses `axios` or `http://localhost:3000` directly any more.
+  - **Auth state:** `src/context/AuthContext.jsx` — `account`, `role`, `loading`, `login()`, `logout()`; calls `/me` once on app load so login survives a refresh. `useAuth()` hook.
+  - **Route guards:** `ProtectedRoute` (user-only / partner-only; logged out → right login page, wrong role → own home page) and `GuestRoute` (logged-in people can't open login / register pages).
+  - **Navigation:** Logout button in `BottomNav`; new `PartnerNav` (Upload / My Store / Logout). After logout you are sent to the login page. Store page shows the nav that matches who is logged in.
+  - **Toasts:** `react-hot-toast` (new package — needed for success / error pop-ups). Toasts for login / register success, logout, upload, save / unsave, and any failed request. Form errors stay as text under the form.
+  - **404 page** (`pages/general/NotFound.jsx`) + catch-all route.
+  - After uploading, partners go to their own store page (the feed `/` is user-only now).
+  - CSS: `.auth-submit` now styles links too (fixes the unstyled buttons on the "Register" choice page), `.page-loading`, logout button style, 3-column bottom nav, bottom space on create-food and profile pages so the nav doesn't cover content.
+  - Local `frontend/.env` created with `VITE_API_URL` (git-ignored).
+- Why: Login was lost on refresh, pages weren't protected, and API URLs were repeated everywhere.
+- Files: `backend/src/controllers/auth.controller.js`, `backend/src/routes/auth.routes.js`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/App.jsx`, `frontend/src/App.css`, `frontend/src/api/*.js` (new), `frontend/src/context/AuthContext.jsx` (new), `frontend/src/components/ProtectedRoute.jsx` (new), `frontend/src/components/GuestRoute.jsx` (new), `frontend/src/components/PartnerNav.jsx` (new), `frontend/src/components/BottomNav.jsx`, `frontend/src/routes/AppRoutes.jsx`, `frontend/src/pages/general/NotFound.jsx` (new), all pages in `pages/auth`, `pages/general`, `pages/food-partner`, `frontend/src/styles/auth-shared.css`, `bottom-nav.css`, `create-food.css`, `profile.css`
+- Tested: `npm run build` + ESLint clean. Browser test in headless Edge — 21/21 passed: logged-out redirect, wrong-password error, login + toast, **refresh keeps login (user and partner)**, logged-in user kept off login page, user blocked from partner page and partner from user page, like toggle, 404 page, logout + toast + refresh stays logged out, partner nav, My Store stats, styled register links, no console errors.
+- Notes / follow-ups: Found and fixed during testing — logging out on the public store page didn't leave the page. Video tiles on the store page show blank until thumbnails are added in Phase 3.
 
 ### 2026-12-03 — Phase 1: Frontend bug fixes
 - What changed:

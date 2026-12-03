@@ -7,23 +7,47 @@ import FoodPartnerRegister from '../pages/auth/FoodPartnerRegister';
 import FoodPartnerLogin from '../pages/auth/FoodPartnerLogin';
 import Home from '../pages/general/Home';
 import Saved from '../pages/general/Saved';
+import NotFound from '../pages/general/NotFound';
 import BottomNav from '../components/BottomNav';
+import PartnerNav from '../components/PartnerNav';
+import ProtectedRoute from '../components/ProtectedRoute';
+import GuestRoute from '../components/GuestRoute';
 import CreateFood from '../pages/food-partner/CreateFood';
 import Profile from '../pages/food-partner/Profile';
+import { useAuth } from '../context/AuthContext';
+
+// a store page can be opened by anyone, so show the nav that matches who is logged in
+const NavForRole = () => {
+    const { role } = useAuth()
+
+    if (role === "partner") return <PartnerNav />
+    if (role === "user") return <BottomNav />
+    return null
+}
 
 const AppRoutes = () => {
     return (
         <Router>
             <Routes>
-                <Route path="/register" element={<ChooseRegister />} />
-                <Route path="/user/register" element={<UserRegister />} />
-                <Route path="/user/login" element={<UserLogin />} />
-                <Route path="/food-partner/register" element={<FoodPartnerRegister />} />
-                <Route path="/food-partner/login" element={<FoodPartnerLogin />} />
-                <Route path="/" element={<><Home /><BottomNav /></>} />
-                <Route path="/saved" element={<><Saved /><BottomNav /></>} />
-                <Route path="/create-food" element={<CreateFood />} />
-                <Route path="/food-partner/:id" element={<Profile />} />
+                {/* login / register pages: only for people who are NOT logged in */}
+                <Route path="/register" element={<GuestRoute><ChooseRegister /></GuestRoute>} />
+                <Route path="/user/register" element={<GuestRoute><UserRegister /></GuestRoute>} />
+                <Route path="/user/login" element={<GuestRoute><UserLogin /></GuestRoute>} />
+                <Route path="/food-partner/register" element={<GuestRoute><FoodPartnerRegister /></GuestRoute>} />
+                <Route path="/food-partner/login" element={<GuestRoute><FoodPartnerLogin /></GuestRoute>} />
+
+                {/* user pages */}
+                <Route path="/" element={<ProtectedRoute role="user"><Home /><BottomNav /></ProtectedRoute>} />
+                <Route path="/saved" element={<ProtectedRoute role="user"><Saved /><BottomNav /></ProtectedRoute>} />
+
+                {/* food partner pages */}
+                <Route path="/create-food" element={<ProtectedRoute role="partner"><CreateFood /><PartnerNav /></ProtectedRoute>} />
+
+                {/* public page */}
+                <Route path="/food-partner/:id" element={<><Profile /><NavForRole /></>} />
+
+                {/* any other URL */}
+                <Route path="*" element={<NotFound />} />
             </Routes>
         </Router>
     )

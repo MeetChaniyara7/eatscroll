@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../../styles/auth-shared.css';
-import axios from 'axios';
+import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import { registerUser } from '../../api/auth';
+import { getErrorMessage } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
 
 const UserRegister = () => {
 
     const navigate = useNavigate();
+    const { login } = useAuth();
     const [ error, setError ] = useState('');
 
     const handleSubmit = async (e) => {
@@ -19,19 +23,15 @@ const UserRegister = () => {
         const password = e.target.password.value;
 
         try {
-            await axios.post("http://localhost:3000/api/auth/user/register", {
-                fullName: (firstName + " " + lastName).trim(),
-                email,
-                password
-            },
-            {
-                withCredentials: true
-            })
+            const fullName = (firstName + " " + lastName).trim();
+            const response = await registerUser(fullName, email, password);
 
+            login(response.data.user, "user"); // remember who is logged in
+            toast.success("Account created!");
             navigate("/")
         } catch (err) {
             // show the message sent by the backend, or a default one
-            setError(err.response?.data?.message || "Something went wrong, please try again");
+            setError(getErrorMessage(err));
         }
 
     };

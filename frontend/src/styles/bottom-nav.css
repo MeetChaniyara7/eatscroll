@@ -18,7 +18,7 @@
   margin: 0 auto;
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
 }
 
 .bottom-nav__item {
@@ -32,6 +32,14 @@
 }
 
 .bottom-nav__item.is-active { color: var(--color-text); }
+
+/* Logout is a button, so remove the default button look */
+.bottom-nav__button {
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
 
 .bottom-nav__icon { line-height: 0; }
 

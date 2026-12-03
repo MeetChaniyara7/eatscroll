@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import '../../styles/auth-shared.css';
-import axios from 'axios';
+import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
+import { loginFoodPartner } from '../../api/auth';
+import { getErrorMessage } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
 
 const FoodPartnerLogin = () => {
 
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [ error, setError ] = useState('');
 
   const handleSubmit = async (e) => {
@@ -16,15 +20,14 @@ const FoodPartnerLogin = () => {
     const password = e.target.password.value;
 
     try {
-      await axios.post("http://localhost:3000/api/auth/food-partner/login", {
-        email,
-        password
-      }, { withCredentials: true });
+      const response = await loginFoodPartner(email, password);
 
+      login(response.data.foodPartner, "partner"); // remember who is logged in
+      toast.success("Welcome back!");
       navigate("/create-food"); // Redirect to create food page after login
     } catch (err) {
       // show the message sent by the backend, or a default one
-      setError(err.response?.data?.message || "Something went wrong, please try again");
+      setError(getErrorMessage(err));
     }
 
   };

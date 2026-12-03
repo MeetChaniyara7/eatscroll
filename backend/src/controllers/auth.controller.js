@@ -236,7 +236,51 @@ function logoutFoodPartner(req, res) {
     });
 }
 
+// tells the frontend who is logged in (used when the page is refreshed)
+async function getMe(req, res) {
+
+    const token = req.cookies.token;
+
+    if (!token) {
+        return res.status(401).json({
+            message: "Not logged in"
+        })
+    }
+
+    let decoded;
+
+    try {
+        decoded = jwt.verify(token, process.env.JWT_SECRET)
+    } catch (err) {
+        return res.status(401).json({
+            message: "Invalid token"
+        })
+    }
+
+    // look in the right collection depending on the role, never send the password
+    let account = null;
+
+    if (decoded.role === "user") {
+        account = await userModel.findById(decoded.id).select("-password")
+    } else if (decoded.role === "partner") {
+        account = await foodPartnerModel.findById(decoded.id).select("-password")
+    }
+
+    if (!account) {
+        return res.status(401).json({
+            message: "Account not found, please login again"
+        })
+    }
+
+    res.status(200).json({
+        message: "Logged in",
+        role: decoded.role,
+        account: account
+    })
+}
+
 module.exports = {
+    getMe,
     registerUser,
     loginUser,
     logoutUser,

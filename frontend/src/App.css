@@ -9,3 +9,11 @@ body {
   height: 100%;
   width: 100%;
 }
+/* "Loading..." text shown while checking who is logged in */
+.page-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-stack);
+  color: var(--color-text-secondary);
+}

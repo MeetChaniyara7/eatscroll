@@ -1,23 +1,25 @@
 import React, { useEffect, useState } from 'react'
-import axios from 'axios';
+import toast from 'react-hot-toast';
 import '../../styles/reels.css'
 import ReelFeed from '../../components/ReelFeed'
+import { getFoodItems, toggleLike, toggleSave } from '../../api/food'
+import { getErrorMessage } from '../../api/client'
 
 const Home = () => {
     const [ videos, setVideos ] = useState([])
     // Autoplay behavior is handled inside ReelFeed
 
     useEffect(() => {
-        axios.get("http://localhost:3000/api/food", { withCredentials: true })
+        getFoodItems()
             .then(response => {
                 setVideos(response.data.foodItems)
             })
-            .catch(() => { /* noop: Phase 2 will redirect to login when not logged in */ })
+            .catch((err) => toast.error(getErrorMessage(err)))
     }, [])
 
     async function likeVideo(item) {
         try {
-            const response = await axios.post("http://localhost:3000/api/food/like", { foodId: item._id }, {withCredentials: true})
+            const response = await toggleLike(item._id)
 
             // the backend sends "like" only when the food was liked (not unliked)
             if(response.data.like){
@@ -25,23 +27,25 @@ const Home = () => {
             }else{
                 setVideos((prev) => prev.map((v) => v._id === item._id ? { ...v, isLiked: false, likeCount: v.likeCount - 1 } : v))
             }
-        } catch {
-            // noop: toasts come in Phase 2
+        } catch (err) {
+            toast.error(getErrorMessage(err))
         }
     }
 
     async function saveVideo(item) {
         try {
-            const response = await axios.post("http://localhost:3000/api/food/save", { foodId: item._id }, { withCredentials: true })
+            const response = await toggleSave(item._id)
 
             // the backend sends "save" only when the food was saved (not unsaved)
             if(response.data.save){
                 setVideos((prev) => prev.map((v) => v._id === item._id ? { ...v, isSaved: true, savesCount: v.savesCount + 1 } : v))
+                toast.success("Saved")
             }else{
                 setVideos((prev) => prev.map((v) => v._id === item._id ? { ...v, isSaved: false, savesCount: v.savesCount - 1 } : v))
+                toast.success("Removed from saved")
             }
-        } catch {
-            // noop: toasts come in Phase 2
+        } catch (err) {
+            toast.error(getErrorMessage(err))
         }
     }
 

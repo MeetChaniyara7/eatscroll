@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import '../../styles/profile.css'
 import { useParams } from 'react-router-dom'
-import axios from 'axios'
+import { getFoodPartner } from '../../api/partner'
+import { getErrorMessage } from '../../api/client'
 
 const Profile = () => {
     const { id } = useParams()
@@ -10,13 +11,13 @@ const Profile = () => {
     const [ error, setError ] = useState('')
 
     useEffect(() => {
-        axios.get(`http://localhost:3000/api/food-partner/${id}`, { withCredentials: true })
+        getFoodPartner(id)
             .then(response => {
                 setProfile(response.data.foodPartner)
                 setVideos(response.data.foodPartner.foodItems)
             })
             .catch(err => {
-                setError(err.response?.data?.message || "Could not load this profile")
+                setError(getErrorMessage(err))
             })
     }, [ id ])
 
