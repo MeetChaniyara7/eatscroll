@@ -20,6 +20,8 @@ const DEMO_PARTNER_EMAIL = "demo.partner@eatscroll.com";
 const demoFoods = [
     {
         name: "Chef's Special Platter",
+        isVeg: false,
+        views: 140,
         price: 349,
         category: "Main course",
         description: "Our signature platter, freshly made every day.",
@@ -27,6 +29,8 @@ const demoFoods = [
     },
     {
         name: "Classic Street Bites",
+        isVeg: true,
+        views: 95,
         price: 149,
         category: "Street food",
         description: "Crispy, spicy and full of flavour.",
@@ -34,6 +38,8 @@ const demoFoods = [
     },
     {
         name: "Fresh Garden Bowl",
+        isVeg: true,
+        views: 210,
         price: 249,
         category: "Healthy",
         description: "Light, healthy and colourful.",
@@ -41,6 +47,8 @@ const demoFoods = [
     },
     {
         name: "Cheesy Delight",
+        isVeg: true,
+        views: 60,
         price: 299,
         category: "Fast food",
         description: "Loaded with melted cheese.",
@@ -48,6 +56,8 @@ const demoFoods = [
     },
     {
         name: "Sweet Treat",
+        isVeg: true,
+        views: 175,
         price: 179,
         category: "Desserts",
         description: "The perfect dessert to end your meal.",
@@ -55,6 +65,8 @@ const demoFoods = [
     },
     {
         name: "Grill House Favourite",
+        isVeg: false,
+        views: 120,
         price: 399,
         category: "Main course",
         description: "Smoky, juicy and cooked to order.",

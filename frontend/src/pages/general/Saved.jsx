@@ -19,6 +19,7 @@ const Saved = () => {
                     description: item.food.description,
                     price: item.food.price,
                     category: item.food.category,
+                    isVeg: item.food.isVeg,
                     likeCount: item.food.likeCount,
                     savesCount: item.food.savesCount,
                     isSaved: true, // everything on this page is saved

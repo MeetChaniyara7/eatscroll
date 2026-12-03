@@ -147,7 +147,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 **Result after this phase:** A full-featured social food discovery app.
 
 - [ ] **Comments:** `Comment` model, add/list/delete APIs, bottom-sheet comment drawer, `commentsCount`
-- [ ] **Food model additions:** `price`, `category`, `isVeg`, `tags`, `views`
+- [x] **Food model additions:** `price`, `category`, `isVeg`, `tags`, `views`
 - [ ] **Partner dashboard:** list own dishes, edit, delete (also delete from ImageKit)
 - [ ] **Partner analytics:** views / likes / saves per dish with charts (`recharts`)
 - [ ] **Search:** MongoDB text index on dish + restaurant name; search page with debounce
@@ -207,6 +207,11 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 4.1: Food model additions
+- What changed: Food model gets `isVeg` (true / false / not set) and `views` (default 0). `price`, `category`, `tags` were already added in Phase 3. `createFood` saves `isVeg`. Upload form has a Veg / Non-veg switch; reels show the green / red veg mark next to the dish name. Seed dishes have `isVeg` and some starting `views`.
+- Files: `backend/src/models/food.model.js`, `backend/src/controllers/food.controller.js`, `backend/seed.js`, `frontend/src/pages/food-partner/CreateFood.jsx`, `frontend/src/components/ReelItem.jsx`, `frontend/src/pages/general/Saved.jsx`, `frontend/src/styles/create-food.css`, `frontend/src/styles/theme.css`
+- Tested: feed returns `isVeg` / `views`; build + lint clean.
 
 ### 2026-12-03 — Phase 3: UI redesign
 - What changed:

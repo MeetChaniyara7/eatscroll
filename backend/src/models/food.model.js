@@ -23,6 +23,14 @@ const foodSchema = new mongoose.Schema({
     tags: [ {
         type: String
     } ],
+    isVeg: {
+        type: Boolean // true = veg, false = non-veg, empty = not set
+    },
+    // how many times the video was watched for 3+ seconds
+    views: {
+        type: Number,
+        default: 0
+    },
     foodPartner: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "foodpartner"

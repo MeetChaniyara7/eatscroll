@@ -19,6 +19,7 @@ const CreateFood = () => {
     const [ price, setPrice ] = useState('');
     const [ category, setCategory ] = useState('');
     const [ tags, setTags ] = useState('');
+    const [ isVeg, setIsVeg ] = useState(''); // "" (not set), "true" (veg) or "false" (non-veg)
     const [ uploadProgress, setUploadProgress ] = useState(0); // 0 to 100 (%)
     const [ videoFile, setVideoFile ] = useState(null);
     const [ videoURL, setVideoURL ] = useState('');
@@ -75,6 +76,7 @@ const CreateFood = () => {
         formData.append('price', price);
         formData.append('category', category);
         formData.append('tags', tags);
+        formData.append('isVeg', isVeg);
         formData.append("video", videoFile);
 
         setSubmitError('');
@@ -195,6 +197,21 @@ const CreateFood = () => {
                                     <option key={item} value={item}>{item}</option>
                                 ))}
                             </select>
+                        </div>
+                    </div>
+
+                    <div className="field-group">
+                        <span className="field-label">Food type</span>
+                        {/* two radio buttons styled as a switch */}
+                        <div className="veg-toggle" role="radiogroup" aria-label="Food type">
+                            <label className={`veg-toggle__option ${isVeg === 'true' ? 'is-active' : ''}`}>
+                                <input type="radio" name="isVeg" value="true" checked={isVeg === 'true'} onChange={(e) => setIsVeg(e.target.value)} />
+                                <span className="veg-mark is-veg" aria-hidden="true" /> Veg
+                            </label>
+                            <label className={`veg-toggle__option ${isVeg === 'false' ? 'is-active' : ''}`}>
+                                <input type="radio" name="isVeg" value="false" checked={isVeg === 'false'} onChange={(e) => setIsVeg(e.target.value)} />
+                                <span className="veg-mark is-nonveg" aria-hidden="true" /> Non-veg
+                            </label>
                         </div>
                     </div>
 

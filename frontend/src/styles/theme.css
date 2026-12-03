@@ -113,3 +113,26 @@ a:hover, a:focus-visible { color: var(--color-accent-hover); }
     transition-duration: 1ms !important;
   }
 }
+
+/* Indian veg / non-veg mark: square with a dot (green = veg, red = non-veg) */
+.veg-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.veg-mark::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.veg-mark.is-veg { color: #16a34a; }
+.veg-mark.is-nonveg { color: #dc2626; }

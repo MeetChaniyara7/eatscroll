@@ -20,7 +20,7 @@ async function createFood(req, res) {
         })
     }
 
-    const { name, description, price, category, tags } = req.body;
+    const { name, description, price, category, tags, isVeg } = req.body;
 
     if (description && description.length > 300) {
         return res.status(400).json({
@@ -48,6 +48,8 @@ async function createFood(req, res) {
         price: price ? Number(price) : undefined,
         category: category || undefined,
         tags: tagList,
+        // form data sends text, so "true" / "false" -> true / false (empty = not set)
+        isVeg: isVeg === "true" ? true : isVeg === "false" ? false : undefined,
         video: fileUploadResult.url,
         foodPartner: req.foodPartner._id
     })

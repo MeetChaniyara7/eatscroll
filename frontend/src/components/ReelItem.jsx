@@ -140,6 +140,9 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
         {/* bottom: dish name, price, description, visit store */}
         <div className="reel-content">
           <div className="reel-title-row">
+            {item.isVeg != null && (
+              <span className={`veg-mark ${item.isVeg ? 'is-veg' : 'is-nonveg'}`} title={item.isVeg ? 'Veg' : 'Non-veg'} aria-label={item.isVeg ? 'Veg' : 'Non-veg'} />
+            )}
             <h2 className="reel-name">{item.name}</h2>
             {item.price != null && <span className="reel-price">₹{item.price}</span>}
           </div>
