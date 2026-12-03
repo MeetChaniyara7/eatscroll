@@ -11,13 +11,15 @@ const PAGE_SIZE = 5 // how many videos to load at a time
 // the tabs at the top of the feed
 const FEED_TABS = [
     { key: "foryou", label: "For You" },
-    { key: "following", label: "Following" }
+    { key: "following", label: "Following" },
+    { key: "trending", label: "Trending" }
 ]
 
 // empty message for each tab
 const EMPTY_TEXT = {
     foryou: { title: "No dishes yet", message: "Restaurants haven't posted any videos yet. Check back soon!" },
-    following: { title: "Nothing here yet", message: "Follow restaurants to see their newest dishes here.", action: { to: "/search", label: "Find restaurants" } }
+    following: { title: "Nothing here yet", message: "Follow restaurants to see their newest dishes here.", action: { to: "/search", label: "Find restaurants" } },
+    trending: { title: "Nothing trending yet", message: "Dishes with the most views will show up here." }
 }
 
 const Home = () => {

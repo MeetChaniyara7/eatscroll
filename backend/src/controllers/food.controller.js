@@ -93,7 +93,23 @@ async function getFoodItems(req, res) {
     // GET /api/food?limit=10              -> first page
     // GET /api/food?limit=10&cursor=<id>  -> next page
     // GET /api/food?feed=following        -> only restaurants this user follows
+    // GET /api/food?feed=trending         -> most viewed foods (top 30, no next page)
     const { cursor, feed } = req.query;
+
+    // "Trending" tab: most viewed first. Cursor pages don't work when sorting by views
+    // (the order isn't by _id), so we simply send the top 30 in one go.
+    if (feed === "trending") {
+        const trendingItems = await foodModel.find({})
+            .sort({ views: -1, _id: -1 })
+            .limit(30)
+            .populate('foodPartner', 'name avatar')
+
+        return res.status(200).json({
+            message: "Trending food items fetched successfully",
+            foodItems: await addLikedAndSaved(trendingItems, req.user._id),
+            nextCursor: null
+        })
+    }
     const limit = Math.min(Number(req.query.limit) || 10, 30); // max 30 per page
 
     const filter = {};
@@ -407,7 +423,35 @@ async function deleteFood(req, res) {
 }
 
 
+// count one view (the frontend calls this after 3 seconds of watching)
+async function addView(req, res) {
+
+    const foodId = req.params.id;
+
+    if (!mongoose.Types.ObjectId.isValid(foodId)) {
+        return res.status(400).json({
+            message: "Invalid food id"
+        })
+    }
+
+    // $inc adds 1 in the database directly, so two views at the same time are both counted
+    const food = await foodModel.findByIdAndUpdate(foodId, { $inc: { views: 1 } }, { new: true })
+
+    if (!food) {
+        return res.status(404).json({
+            message: "Food not found"
+        })
+    }
+
+    res.status(200).json({
+        message: "View counted",
+        views: food.views
+    })
+}
+
+
 module.exports = {
+    addView,
     searchFoods,
     getMyFoods,
     updateFood,

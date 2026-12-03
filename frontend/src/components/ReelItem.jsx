@@ -1,6 +1,10 @@
 import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CommentsDrawer from './CommentsDrawer'
+import { recordView } from '../api/food'
+
+// a view is counted after this many seconds of watching
+const SECONDS_FOR_A_VIEW = 3
 
 // descriptions longer than this get a "...more" button
 const SHORT_DESCRIPTION_LENGTH = 80
@@ -21,6 +25,7 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
 
   const lastTapTime = useRef(0)
   const singleTapTimer = useRef(null)
+  const hasCountedView = useRef(false) // count only one view per reel
 
   // one tap = mute / unmute, two quick taps = like
   const handleVideoTap = () => {
@@ -55,6 +60,12 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
   const handleTimeUpdate = (e) => {
     const video = e.target
     if (video.duration) setProgress((video.currentTime / video.duration) * 100)
+
+    // after 3 seconds of watching, count one view (once per reel)
+    if (!hasCountedView.current && video.currentTime >= SECONDS_FOR_A_VIEW) {
+      hasCountedView.current = true
+      recordView(item._id).catch(() => { /* a missed view is not worth bothering the user */ })
+    }
   }
 
   const isLongDescription = item.description && item.description.length > SHORT_DESCRIPTION_LENGTH

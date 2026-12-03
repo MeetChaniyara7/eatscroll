@@ -156,7 +156,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **User profile:** edit name + avatar, liked dishes, change password
 - [x] **Partner profile images:** avatar + cover image upload (moved from Phase 3)
 - [x] **Follow restaurants:** Follow model, follower counts, "Following" vs "For You" feed tabs
-- [ ] **View tracking:** count a view after 3+ seconds of playback; "Trending" sort
+- [x] **View tracking:** count a view after 3+ seconds of playback; "Trending" sort
 
 ---
 
@@ -207,6 +207,13 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 4.9: View tracking + Trending
+- What changed: New `addView` controller (`$inc` so views sent at the same moment are all counted). Feed accepts `?feed=trending`: most viewed first, top 30 in one go (`nextCursor: null`, because cursor pages only work when sorting by `_id`). Frontend: `recordView()` API; `ReelItem` counts **one view per reel after 3 seconds of playback** (built into the reel, so it works on every page that shows reels); third feed tab **Trending**.
+- New endpoint: `POST /api/food/:id/view` (user). Changed: `GET /api/food?feed=trending`.
+- Files: `backend/src/controllers/food.controller.js`, `backend/src/routes/food.routes.js`, `frontend/src/api/food.js`, `frontend/src/components/ReelItem.jsx`, `frontend/src/pages/general/Home.jsx`
+- Tested: curl — trending sorted by views (210, 175, 140, …), view counted, 400 bad id, 404 missing food, 401 not logged in, 5 views sent at the same moment → +5. Browser (visible Edge window) — 0 views before 3 s, 1 view after, still 1 on the same reel at 9 s; Trending tab shows the most viewed dish first. Build + lint clean.
+- Notes: a view is counted once per reel each time the feed is opened; there is no per-user limit yet (could be added later if needed).
 
 ### 2026-12-03 — Phase 4.8: Follow restaurants
 - What changed: New `follow.model.js` (user + food partner, unique pair); `followersCount` on food partners. New `authOptionalUserMiddleware` (sets `req.user` when a user is logged in, never blocks) so the public store page can return `isFollowing`. `toggleFollow` controller (follow / unfollow with one call, like likes). Feed accepts `?feed=following` (only restaurants you follow, still cursor-paginated). Frontend: `toggleFollow()` API, Follow / Following ✓ button and a **followers** stat on the store page (users only), **For You / Following** tabs floating over the feed (switching tabs reloads from the top and ignores late answers from the old tab), friendly empty state on Following with a "Find restaurants" button.

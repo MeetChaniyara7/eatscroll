@@ -43,6 +43,12 @@ router.get('/mine',
     foodController.getMyFoods)
 
 
+/* POST /api/food/:id/view [protected, user] - count one view (after 3 seconds of watching) */
+router.post('/:id/view',
+    authMiddleware.authUserMiddleware,
+    foodController.addView)
+
+
 /* PATCH /api/food/:id [protected, partner] - edit your own food */
 router.patch('/:id',
     authMiddleware.authFoodPartnerMiddleware,

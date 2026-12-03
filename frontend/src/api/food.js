@@ -1,7 +1,7 @@
 import client from './client'
 
 // one page of food videos for the feed (cursor = _id of the last food we already have)
-// feed: "foryou" (everything) or "following" (only restaurants you follow)
+// feed: "foryou" (newest), "following" (only restaurants you follow) or "trending" (most viewed)
 export const getFoodItems = (cursor, limit = 10, feed = "foryou") =>
     client.get("/api/food", { params: { cursor, limit, feed } })
 
@@ -36,3 +36,6 @@ export const deleteFood = (foodId) => client.delete(`/api/food/${foodId}`)
 
 // search foods: filters = { q, category, isVeg, maxPrice } (empty ones are skipped)
 export const searchFoods = (filters) => client.get("/api/food/search", { params: filters })
+
+// count one view of a food (called after 3 seconds of watching)
+export const recordView = (foodId) => client.post(`/api/food/${foodId}/view`)
