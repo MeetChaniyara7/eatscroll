@@ -86,13 +86,38 @@ async function getFoodItems(req, res) {
 
     // newest first (_id contains the time it was created)
     // populate replaces the foodPartner id with the partner's name
-    const foodItems = await foodModel.find({})
+    // cursor pagination: the frontend sends the _id of the last food it has,
+    // and we send the next foods that are older than that one
+    // GET /api/food?limit=10              -> first page
+    // GET /api/food?limit=10&cursor=<id>  -> next page
+    const { cursor } = req.query;
+    const limit = Math.min(Number(req.query.limit) || 10, 30); // max 30 per page
+
+    const filter = {};
+
+    if (cursor) {
+        if (!mongoose.Types.ObjectId.isValid(cursor)) {
+            return res.status(400).json({
+                message: "Invalid cursor"
+            })
+        }
+        filter._id = { $lt: cursor } // older than the last food the frontend has
+    }
+
+    // ask for one extra food: if it exists, there is another page after this one
+    const foodItems = await foodModel.find(filter)
         .sort({ _id: -1 })
+        .limit(limit + 1)
         .populate('foodPartner', 'name')
+
+    const hasMore = foodItems.length > limit
+    const pageItems = foodItems.slice(0, limit)
+    const nextCursor = hasMore ? pageItems[ pageItems.length - 1 ]._id : null
 
     res.status(200).json({
         message: "Food items fetched successfully",
-        foodItems: await addLikedAndSaved(foodItems, req.user._id)
+        foodItems: await addLikedAndSaved(pageItems, req.user._id),
+        nextCursor: nextCursor // null = no more foods
     })
 }
 

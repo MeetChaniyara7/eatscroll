@@ -350,3 +350,17 @@
   .reel-progress { bottom: 0; }
   .reel-skeleton { padding-bottom: var(--space-6); }
 }
+
+/* invisible line after the last reel (infinite scroll watches it) */
+.reels-end-marker { height: 1px; }
+
+/* "Loading more dishes..." at the end of the feed */
+.reels-loading-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6) 0 calc(var(--nav-height) + var(--space-6));
+  color: #fff;
+  font-size: .9rem;
+}

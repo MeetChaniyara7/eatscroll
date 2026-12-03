@@ -152,7 +152,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 - [x] **Partner analytics:** views / likes / saves per dish with charts (`recharts`)
 - [x] **Search:** MongoDB text index on dish + restaurant name; search page with debounce
 - [x] **Filters:** category, veg/non-veg, price range
-- [ ] **Infinite scroll:** cursor-based pagination on feed
+- [x] **Infinite scroll:** cursor-based pagination on feed
 - [ ] **User profile:** edit name + avatar, liked dishes, change password
 - [ ] **Partner profile images:** avatar + cover image upload (moved from Phase 3)
 - [ ] **Follow restaurants:** Follow model, follower counts, "Following" vs "For You" feed tabs
@@ -207,6 +207,12 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 4.6: Infinite scroll
+- What changed: `getFoodItems` now uses **cursor pagination** — `?limit=` (default 10, max 30) and `?cursor=<_id of the last food>`; asks for one extra item to know if there is another page; returns `nextCursor` (null at the end); 400 for a bad cursor. Frontend: `getFoodItems(cursor, limit)`; `ReelFeed` gets `onEndReached` + `isLoadingMore` and watches an invisible end marker with an IntersectionObserver (starts loading one screen early) and shows "Loading more dishes..."; `Home` keeps `nextCursor`, loads 5 at a time and appends new pages.
+- Changed endpoint: `GET /api/food?limit=&cursor=` now returns `{ foodItems, nextCursor }`.
+- Files: `backend/src/controllers/food.controller.js`, `frontend/src/api/food.js`, `frontend/src/components/ReelFeed.jsx`, `frontend/src/pages/general/Home.jsx`, `frontend/src/styles/reels.css`
+- Tested: curl — 3 + 3 + 1 items with no repeats or gaps, `nextCursor` null at the end, bad cursor 400, limit capped at 30. Browser — 5 reels on load, scrolling fetches the next page once, 7 reels, 0 duplicates, no errors. Build + lint clean.
 
 ### 2026-12-03 — Phase 4.5: Search and filters
 - What changed: Food model gets a weighted **text index** (name 10, tags 5, category 3, description 1) and an index on `foodPartner`. New `searchFoods` controller: builds the filter step by step from `q` (text index OR restaurant name match, with special characters escaped), `category`, `isVeg`, `minPrice` / `maxPrice`; max 50 results. The isLiked / isSaved code is now a shared helper `addLikedAndSaved()`. Frontend: new `hooks/useFoodActions.js` (shared like / save logic, Home now uses it), `searchFoods()` API, new `Search` page — 400 ms debounced input, category chips, veg / non-veg chips, "up to ₹" price filter, clear all, results grid, tap a result to open the reels from that dish with a Back button. Search link added to the user nav.
