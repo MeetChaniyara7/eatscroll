@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../../styles/auth-shared.css';
 import axios from 'axios';
@@ -7,9 +7,11 @@ import { useNavigate } from 'react-router-dom';
 const FoodPartnerRegister = () => {
 
   const navigate = useNavigate();
-  
-  const handleSubmit = (e) => { 
+  const [ error, setError ] = useState('');
+
+  const handleSubmit = (e) => {
     e.preventDefault();
+    setError('');
 
     const businessName = e.target.businessName.value;
     const contactName = e.target.contactName.value;
@@ -26,12 +28,12 @@ const FoodPartnerRegister = () => {
       password,
       address
     }, { withCredentials: true })
-      .then(response => {
-        console.log(response.data);
+      .then(() => {
         navigate("/create-food"); // Redirect to create food page after successful registration
       })
-      .catch(error => {
-        console.error("There was an error registering!", error);
+      .catch(err => {
+        // show the message sent by the backend, or a default one
+        setError(err.response?.data?.message || "Something went wrong, please try again");
       });
   };
 
@@ -73,6 +75,7 @@ const FoodPartnerRegister = () => {
             <input id="address" name="address" placeholder="123 Market Street" autoComplete="street-address" />
             <p className="small-note">Full address helps customers find you faster.</p>
           </div>
+          {error && <p className="error-text" role="alert">{error}</p>}
           <button className="auth-submit" type="submit">Create Partner Account</button>
         </form>
         <div className="auth-alt-action">

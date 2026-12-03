@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../../styles/auth-shared.css';
 import axios from 'axios';
@@ -7,28 +7,32 @@ import { useNavigate } from 'react-router-dom';
 const UserRegister = () => {
 
     const navigate = useNavigate();
+    const [ error, setError ] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError('');
 
         const firstName = e.target.firstName.value;
         const lastName = e.target.lastName.value;
         const email = e.target.email.value;
         const password = e.target.password.value;
 
+        try {
+            await axios.post("http://localhost:3000/api/auth/user/register", {
+                fullName: (firstName + " " + lastName).trim(),
+                email,
+                password
+            },
+            {
+                withCredentials: true
+            })
 
-        const response = await axios.post("http://localhost:3000/api/auth/user/register", {
-            fullName: firstName + " " + lastName,
-            email,
-            password
-        },
-        {
-            withCredentials: true
-        })
-
-        console.log(response.data);
-
-        navigate("/")
+            navigate("/")
+        } catch (err) {
+            // show the message sent by the backend, or a default one
+            setError(err.response?.data?.message || "Something went wrong, please try again");
+        }
 
     };
 
@@ -61,6 +65,7 @@ const UserRegister = () => {
                         <label htmlFor="password">Password</label>
                         <input id="password" name="password" type="password" placeholder="••••••••" autoComplete="new-password" />
                     </div>
+                    {error && <p className="error-text" role="alert">{error}</p>}
                     <button className="auth-submit" type="submit">Sign Up</button>
                 </form>
                 <div className="auth-alt-action">

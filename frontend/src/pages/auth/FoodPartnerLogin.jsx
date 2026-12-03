@@ -1,26 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
 import '../../styles/auth-shared.css';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const FoodPartnerLogin = () => {
 
   const navigate = useNavigate();
+  const [ error, setError ] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
 
     const email = e.target.email.value;
     const password = e.target.password.value;
 
-    const response = await axios.post("http://localhost:3000/api/auth/food-partner/login", {
-      email,
-      password
-    }, { withCredentials: true });
+    try {
+      await axios.post("http://localhost:3000/api/auth/food-partner/login", {
+        email,
+        password
+      }, { withCredentials: true });
 
-    console.log(response.data);
-
-    navigate("/create-food"); // Redirect to create food page after login
+      navigate("/create-food"); // Redirect to create food page after login
+    } catch (err) {
+      // show the message sent by the backend, or a default one
+      setError(err.response?.data?.message || "Something went wrong, please try again");
+    }
 
   };
 
@@ -40,10 +45,11 @@ const FoodPartnerLogin = () => {
             <label htmlFor="password">Password</label>
             <input id="password" name="password" type="password" placeholder="Password" autoComplete="current-password" />
           </div>
+          {error && <p className="error-text" role="alert">{error}</p>}
           <button className="auth-submit" type="submit">Sign In</button>
         </form>
         <div className="auth-alt-action">
-          New partner? <a href="/food-partner/register">Create an account</a>
+          New partner? <Link to="/food-partner/register">Create an account</Link>
         </div>
       </div>
     </div>

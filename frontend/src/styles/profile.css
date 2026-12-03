@@ -38,7 +38,23 @@
   border: 2px solid var(--color-border);
 }
 
+/* Avatar showing the first letter of the business name */
+.profile-avatar-letter {
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--color-accent);
+}
+
 .profile-info { display: grid; gap: var(--space-3); }
+
+.profile-error {
+  text-align: center;
+  color: var(--color-danger);
+  padding: var(--space-8);
+}
 
 /* Pills */
 .profile-pill {
@@ -59,7 +75,7 @@
 /* Stats */
 .profile-stats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-6);
   border-top: 1px dashed var(--color-border);
   padding-top: var(--space-6);
@@ -121,6 +137,7 @@
 @media (max-width: 420px) {
   .profile-meta { grid-template-columns: 72px 1fr; }
   .profile-avatar { width: 72px; height: 72px; }
+  .profile-avatar-letter { font-size: 2rem; }
   .profile-stats { gap: var(--space-4); }
   .profile-stat-label { font-size: 1rem; }
   .profile-stat-value { font-size: 1.5rem; }

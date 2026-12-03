@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 // Reusable feed for vertical reels
 // Props:
-// - items: Array of video items { _id, video, description, likeCount, savesCount, commentsCount, comments, foodPartner }
+// - items: Array of video items { _id, name, video, description, likeCount, savesCount, isLiked, isSaved, foodPartner: { _id, name } }
 // - onLike: (item) => void | Promise<void>
 // - onSave: (item) => void | Promise<void>
 // - emptyMessage: string
@@ -62,43 +62,41 @@ const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.' 
                 <div className="reel-action-group">
                   <button
                     onClick={onLike ? () => onLike(item) : undefined}
-                    className="reel-action"
-                    aria-label="Like"
+                    className={`reel-action ${item.isLiked ? 'is-liked' : ''}`}
+                    aria-label={item.isLiked ? 'Unlike' : 'Like'}
                   >
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    {/* heart is filled when the user has liked this food */}
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill={item.isLiked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 22l7.8-8.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
                     </svg>
                   </button>
-                  <div className="reel-action__count">{item.likeCount ?? item.likesCount ?? item.likes ?? 0}</div>
+                  <div className="reel-action__count">{item.likeCount ?? 0}</div>
                 </div>
 
                 <div className="reel-action-group">
                   <button
-                    className="reel-action"
+                    className={`reel-action ${item.isSaved ? 'is-saved' : ''}`}
                     onClick={onSave ? () => onSave(item) : undefined}
-                    aria-label="Bookmark"
+                    aria-label={item.isSaved ? 'Remove bookmark' : 'Bookmark'}
                   >
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    {/* bookmark is filled when the user has saved this food */}
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill={item.isSaved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />
                     </svg>
                   </button>
-                  <div className="reel-action__count">{item.savesCount ?? item.bookmarks ?? item.saves ?? 0}</div>
+                  <div className="reel-action__count">{item.savesCount ?? 0}</div>
                 </div>
 
-                <div className="reel-action-group">
-                  <button className="reel-action" aria-label="Comments">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
-                    </svg>
-                  </button>
-                  <div className="reel-action__count">{item.commentsCount ?? (Array.isArray(item.comments) ? item.comments.length : 0)}</div>
-                </div>
+                {/* comments button will come back in Phase 4 when comments are built */}
               </div>
 
               <div className="reel-content">
-                <p className="reel-description" title={item.description}>{item.description}</p>
+                <h2 className="reel-name">{item.name}</h2>
+                {item.description && (
+                  <p className="reel-description" title={item.description}>{item.description}</p>
+                )}
                 {item.foodPartner && (
-                  <Link className="reel-btn" to={"/food-partner/" + item.foodPartner} aria-label="Visit store">Visit store</Link>
+                  <Link className="reel-btn" to={"/food-partner/" + item.foodPartner._id} aria-label={"Visit " + item.foodPartner.name}>Visit store</Link>
                 )}
               </div>
             </div>

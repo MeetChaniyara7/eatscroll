@@ -9,6 +9,8 @@ const CreateFood = () => {
     const [ videoFile, setVideoFile ] = useState(null);
     const [ videoURL, setVideoURL ] = useState('');
     const [ fileError, setFileError ] = useState('');
+    const [ submitError, setSubmitError ] = useState('');
+    const [ isSubmitting, setIsSubmitting ] = useState(false);
     const fileInputRef = useRef(null);
 
     const navigate = useNavigate();
@@ -54,19 +56,27 @@ const CreateFood = () => {
 
         formData.append('name', name);
         formData.append('description', description);
-        formData.append("mama", videoFile);
+        formData.append("video", videoFile);
 
-        const response = await axios.post("http://localhost:3000/api/food", formData, {
-            withCredentials: true,
-        })
+        setSubmitError('');
+        setIsSubmitting(true);
 
-        console.log(response.data);
-        navigate("/"); // Redirect to home or another page after successful creation
-        // Optionally reset
-        // setName(''); setDescription(''); setVideoFile(null);
+        try {
+            await axios.post("http://localhost:3000/api/food", formData, {
+                withCredentials: true,
+            })
+
+            navigate("/"); // Redirect to home or another page after successful creation
+        } catch (err) {
+            // show the message sent by the backend, or a default one
+            setSubmitError(err.response?.data?.message || "Upload failed, please try again");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
-    const isDisabled = useMemo(() => !name.trim() || !videoFile, [ name, videoFile ]);
+    // can't submit without name and video, or while uploading
+    const isDisabled = useMemo(() => !name.trim() || !videoFile || isSubmitting, [ name, videoFile, isSubmitting ]);
 
     return (
         <div className="create-food-page">
@@ -155,9 +165,11 @@ const CreateFood = () => {
                         />
                     </div>
 
+                    {submitError && <p className="error-text" role="alert">{submitError}</p>}
+
                     <div className="form-actions">
                         <button className="btn-primary" type="submit" disabled={isDisabled}>
-                            Save Food
+                            {isSubmitting ? 'Uploading...' : 'Save Food'}
                         </button>
                     </div>
                 </form>

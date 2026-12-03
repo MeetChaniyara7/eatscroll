@@ -2,7 +2,7 @@
 
 This file tracks **what we plan to change** (phases) and **what has actually been changed** (change log).
 
-**Status:** 🟢 Phase 0 done — next: Phase 1 (Bug fixes & security)
+**Status:** 🟢 Phase 1 done — next: Phase 2 (Frontend foundation)
 **Last updated:** 2026-12-03
 
 **How to use this file**
@@ -49,7 +49,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 | Phase | Name | Goal | Status |
 |---|---|---|---|
 | 0 | Project setup & hygiene | Clean repo, git, env config, dev scripts | ✅ Done (folder rename left to user) |
-| 1 | Bug fixes & security | Make the existing app correct and safe | ⬜ Not started |
+| 1 | Bug fixes & security | Make the existing app correct and safe | ✅ Done |
 | 2 | Frontend foundation | Shared API client, auth context, protected routes, toasts | ⬜ Not started |
 | 3 | UI redesign | Make it look like a real product | ⬜ Not started |
 | 4 | Core features | Comments, dashboard, search, infinite scroll, profiles, follow | ⬜ Not started |
@@ -78,30 +78,30 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 **Result after this phase:** The existing features work correctly, errors are handled, and roles can't be mixed up.
 
 ### Backend
-- [ ] Add `role` (`user` / `partner`) to the JWT payload
-- [ ] Auth middleware: check role; return 401 if account not found (fixes `null` crash in `createFood`)
-- [ ] JWT `expiresIn: '7d'`; cookie options `httpOnly`, `sameSite`, `secure` (in production)
-- [ ] Input validation with simple `if` checks (register, login, create food, valid ObjectId)
-- [ ] Global error-handling middleware + 404 route handler
-- [ ] Multer: `fileSize` limit + video-only `fileFilter`; rename upload field `"mama"` → `"video"`
-- [ ] Unique compound index `{ user, food }` on Like and Save models
-- [ ] `GET /api/food`: sort newest first + `populate('foodPartner', 'name')`
-- [ ] `GET /api/food/save`: return `200 []` instead of 404 when empty
-- [ ] Return 404 when liking/saving a food that doesn't exist
-- [ ] Partner profile route: allow both users and partners (or make it public)
-- [ ] Return `isLiked` / `isSaved` per item for the logged-in user
-- [ ] Add `timestamps` to Food and FoodPartner models
-- [ ] Logout routes: change `GET` → `POST`
+- [x] Add `role` (`user` / `partner`) to the JWT payload
+- [x] Auth middleware: check role; return 401 if account not found (fixes `null` crash in `createFood`)
+- [x] JWT `expiresIn: '7d'`; cookie options `httpOnly`, `sameSite`, `secure` (in production)
+- [x] Input validation with simple `if` checks (register, login, create food, valid ObjectId)
+- [x] Global error-handling middleware + 404 route handler
+- [x] Multer: `fileSize` limit + video-only `fileFilter`; rename upload field `"mama"` → `"video"`
+- [x] Unique compound index `{ user, food }` on Like and Save models
+- [x] `GET /api/food`: sort newest first + `populate('foodPartner', 'name')`
+- [x] `GET /api/food/save`: return `200 []` instead of 404 when empty
+- [x] Return 404 when liking/saving a food that doesn't exist
+- [x] Partner profile route: allow both users and partners (or make it public)
+- [x] Return `isLiked` / `isSaved` per item for the logged-in user
+- [x] Add `timestamps` to Food and FoodPartner models
+- [x] Logout routes: change `GET` → `POST`
 
 ### Frontend
-- [ ] Wrap all API calls in `try/catch` and show error messages (login, register, upload)
-- [ ] Show food **name** in the reel (currently only description)
-- [ ] Like/save buttons show filled state when liked/saved
-- [ ] Saved page: remove the item from the list on unsave
-- [ ] Profile: fix `key={v._id}`, remove unused `use` import, replace fake stats with real ones (dishes, likes, saves), remove hardcoded Unsplash avatar
-- [ ] Hide comment button until comments exist (Phase 4)
-- [ ] Use `<Link>` instead of `<a href>` in login pages
-- [ ] Update `index.html` title and favicon
+- [x] Wrap all API calls in `try/catch` and show error messages (login, register, upload)
+- [x] Show food **name** in the reel (currently only description)
+- [x] Like/save buttons show filled state when liked/saved
+- [x] Saved page: remove the item from the list on unsave
+- [x] Profile: fix `key={v._id}`, remove unused `use` import, replace fake stats with real ones (dishes, likes, saves), remove hardcoded Unsplash avatar
+- [x] Hide comment button until comments exist (Phase 4)
+- [x] Use `<Link>` instead of `<a href>` in login pages
+- [x] Update `index.html` title and favicon
 
 ---
 
@@ -206,6 +206,38 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 1: Frontend bug fixes
+- What changed:
+  - Login / register pages (user + partner): `try/catch` around the request, backend error message shown in `<p className="error-text">`, `<a href>` replaced with `<Link>`. Removed `console.log`s.
+  - CreateFood: upload field renamed to `video`, error message on failure, button shows "Uploading..." and is disabled while uploading (stops double uploads).
+  - ReelFeed: shows the dish **name**, heart / bookmark are filled (red / yellow) when liked / saved, "Visit store" uses `foodPartner._id` (partner is now populated), comment button removed until Phase 4.
+  - Home: like / save now update `isLiked` / `isSaved` as well as the counts.
+  - Saved: unsaving removes the item from the list; dish name is passed through.
+  - Profile: fixed `key={v._id}`, removed unused `use` import, real stats (dishes / likes / saves), letter avatar instead of hardcoded Unsplash photo, error message for a bad / missing profile.
+  - `index.html`: title "eatscroll - …", new `favicon.svg`; removed `vite.svg`.
+- Why: Fix visible bugs and give users feedback when something fails.
+- Files: `frontend/index.html`, `frontend/public/favicon.svg`, `frontend/src/components/ReelFeed.jsx`, `frontend/src/pages/auth/*.jsx`, `frontend/src/pages/food-partner/CreateFood.jsx`, `frontend/src/pages/food-partner/Profile.jsx`, `frontend/src/pages/general/Home.jsx`, `frontend/src/pages/general/Saved.jsx`, `frontend/src/styles/auth-shared.css`, `frontend/src/styles/reels.css`, `frontend/src/styles/profile.css`
+- Tested: `npm run build` passes, ESLint clean on pages and components.
+- Notes / follow-ups: Like / save errors are silently ignored for now — toasts come in Phase 2. Inline styles on the register pages are left for the Phase 3 CSS clean-up.
+
+### 2026-12-03 — Phase 1: Backend bug fixes & security
+- What changed:
+  - JWT now has `role` (`user` / `partner`) and expires in 7 days. One `cookieOptions` object + `createToken()` helper used by all login / register / logout functions; cookie is `httpOnly`, `sameSite: "lax"`, `secure` in production.
+  - Auth middleware: wrong role → 403, deleted account → 401 (fixes the `null` crash in `createFood` when a user token was used).
+  - Simple `if` validation: required fields, email has `@`, password ≥ 6 chars, food name + video required, valid ObjectIds.
+  - New `middlewares/error.middleware.js`: 404 handler for unknown routes + global error handler (hides 500 details, returns multer errors as 400). Added at the end of `app.js`.
+  - Multer: 100 MB limit, video files only, upload field renamed `mama` → `video`.
+  - Unique `{ user, food }` index on likes and saves (checked: created in MongoDB). `timestamps` added to Food and FoodPartner.
+  - `GET /api/food`: newest first, partner name populated, `isLiked` / `isSaved` added per item.
+  - `GET /api/food/save`: always 200 (empty list = `[]`), partner name populated, saves of deleted foods skipped.
+  - Like / save: 400 for invalid id, 404 when the food doesn't exist.
+  - `GET /api/food-partner/:id` is now public and **no longer sends the password hash** (or login email); adds `totalMeals`, `totalLikes`, `totalSaves`.
+  - Logout routes changed from GET to POST.
+- Why: Roles could be mixed up, the API crashed on bad input, and the partner profile was leaking the password hash.
+- Files: `backend/src/app.js`, `backend/src/controllers/auth.controller.js`, `backend/src/controllers/food.controller.js`, `backend/src/controllers/food-partner.controller.js`, `backend/src/middlewares/auth.middleware.js`, `backend/src/middlewares/error.middleware.js`, `backend/src/models/food.model.js`, `backend/src/models/foodpartner.model.js`, `backend/src/models/likes.model.js`, `backend/src/models/save.model.js`, `backend/src/routes/auth.routes.js`, `backend/src/routes/food.routes.js`, `backend/src/routes/food-partner.routes.js`
+- Tested with curl (all passed): validation messages, cookie flags, feed shape, like / save toggle + `isLiked`, empty saved list, invalid / missing food id, user token on partner route (403), partner token on user route (403), upload without file / non-video / old `mama` field / no name (400), public profile without password, bad partner id, unknown route (404), bad JSON (400), logout POST (200) and GET (404).
+- Notes / follow-ups: Old login cookies have no `role`, so everyone has to log in again once. Old food items have no `createdAt` (sorting uses `_id`, so order is still correct).
 
 ### 2026-12-03 — Phase 0: Project setup & hygiene
 - What changed:
