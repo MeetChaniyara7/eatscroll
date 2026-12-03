@@ -148,7 +148,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 
 - [x] **Comments:** `Comment` model, add/list/delete APIs, bottom-sheet comment drawer, `commentsCount`
 - [x] **Food model additions:** `price`, `category`, `isVeg`, `tags`, `views`
-- [ ] **Partner dashboard:** list own dishes, edit, delete (also delete from ImageKit)
+- [x] **Partner dashboard:** list own dishes, edit, delete (also delete from ImageKit)
 - [ ] **Partner analytics:** views / likes / saves per dish with charts (`recharts`)
 - [ ] **Search:** MongoDB text index on dish + restaurant name; search page with debounce
 - [ ] **Filters:** category, veg/non-veg, price range
@@ -207,6 +207,13 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 4.3: Partner dashboard
+- What changed: Uploads now save ImageKit's `videoFileId`; `storage.service.js` gets `deleteFile()`. `food.controller.js` gets two small helpers shared by create / edit (`checkFoodDetails`, `getFoodDetails`), `findOwnFood` (owner check), and `getMyFoods`, `updateFood`, `deleteFood` (also deletes the ImageKit video and the food's likes, saves and comments). Frontend: new `Dashboard` page (dish list with thumbnail, price, veg mark, views / likes / saves / comments, Edit, Delete with confirm), `EditFoodModal` pop-up, `utils/foodOptions.js` (shared category list). Dashboard is now the partner home page (login, register, upload, redirects) and the first link in `PartnerNav`. Bottom nav columns now fit any number of links.
+- New endpoints: `GET /api/food/mine`, `PATCH /api/food/:id`, `DELETE /api/food/:id` (partner, own food only).
+- Files: `backend/src/services/storage.service.js`, `backend/src/models/food.model.js`, `backend/src/controllers/food.controller.js`, `backend/src/routes/food.routes.js`, `frontend/src/api/food.js`, `frontend/src/utils/foodOptions.js`, `frontend/src/pages/food-partner/Dashboard.jsx`, `frontend/src/components/EditFoodModal.jsx`, `frontend/src/styles/dashboard.css`, `frontend/src/styles/edit-food-modal.css`, `frontend/src/pages/food-partner/CreateFood.jsx`, `frontend/src/components/PartnerNav.jsx`, `frontend/src/components/ProtectedRoute.jsx`, `frontend/src/components/GuestRoute.jsx`, `frontend/src/pages/auth/FoodPartnerLogin.jsx`, `frontend/src/pages/auth/FoodPartnerRegister.jsx`, `frontend/src/routes/AppRoutes.jsx`, `frontend/src/styles/bottom-nav.css`
+- Tested (curl): list own foods, 403 for users, edit (price / tags saved), 400 empty name, 403 editing / deleting another partner's food, 400 bad id. **Real ImageKit round trip:** uploaded a 1.9 MB sample video, `videoFileId` saved, deleted through the API → 200, its like and comment removed, no ImageKit error (nothing left in ImageKit). Build + lint clean.
+- Notes: foods uploaded before this change have no `videoFileId`, so deleting them removes the food but leaves the old video file in ImageKit.
 
 ### 2026-12-03 — Phase 4.2: Comments
 - What changed: New `comment.model.js` (user, food, text ≤ 300, index on food + date), `comment.controller.js` (`getComments`, `addComment`, `deleteComment` — only your own) and `comment.routes.js` mounted at `/api/comments`. Food gets `commentsCount`. Frontend: `api/comment.js`, `utils/timeAgo.js`, new `CommentsDrawer` bottom sheet (list, add, delete own, Escape / backdrop to close); comment button is back on every reel.

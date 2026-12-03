@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext'
 // the home page of each role
 const homeFor = {
     user: "/feed",
-    partner: "/create-food"
+    partner: "/dashboard"
 }
 
 // wraps pages that need a login

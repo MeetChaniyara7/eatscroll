@@ -1,0 +1,86 @@
+@import './theme.css';
+@import './buttons.css';
+
+/* dark see-through layer behind the pop-up */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0,0,0,.5);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: modal-in 200ms ease-out;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal__header h2 { font-size: 1.1rem; }
+
+.modal__close {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.modal__close:hover { background: var(--color-surface-alt); }
+
+.modal__form { display: grid; gap: var(--space-4); padding: var(--space-5); }
+
+.modal__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+.modal__field { display: grid; gap: 6px; }
+
+.modal__field span {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.modal__field input,
+.modal__field select,
+.modal__field textarea {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  outline: none;
+}
+
+.modal__field input:focus-visible,
+.modal__field select:focus-visible,
+.modal__field textarea:focus-visible { border-color: var(--color-accent); }
+
+.modal__field textarea { resize: vertical; }
+
+.modal__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }

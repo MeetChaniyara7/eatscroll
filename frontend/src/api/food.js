@@ -22,3 +22,12 @@ export const toggleSave = (foodId) => client.post("/api/food/save", { foodId })
 
 // foods saved by the logged-in user
 export const getSavedFoods = () => client.get("/api/food/save")
+
+// the logged-in partner's own foods (dashboard)
+export const getMyFoods = () => client.get("/api/food/mine")
+
+// edit a food's details (name, description, price, category, isVeg, tags)
+export const updateFood = (foodId, details) => client.patch(`/api/food/${foodId}`, details)
+
+// delete a food (also removes its video, likes, saves and comments)
+export const deleteFood = (foodId) => client.delete(`/api/food/${foodId}`)

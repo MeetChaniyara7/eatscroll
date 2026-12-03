@@ -4,16 +4,11 @@ import '../../styles/create-food.css';
 import { useNavigate } from 'react-router-dom';
 import { createFood } from '../../api/food';
 import { getErrorMessage } from '../../api/client';
-import { useAuth } from '../../context/AuthContext';
+import { CATEGORIES, MAX_DESCRIPTION_LENGTH } from '../../utils/foodOptions';
 
-// options for the category dropdown
-const CATEGORIES = [ "Main course", "Street food", "Fast food", "Healthy", "Desserts", "Drinks", "Breakfast" ];
-
-const MAX_DESCRIPTION_LENGTH = 300;
 const MAX_VIDEO_SIZE_MB = 100; // same limit as the backend
 
 const CreateFood = () => {
-    const { account } = useAuth();
     const [ name, setName ] = useState('');
     const [ description, setDescription ] = useState('');
     const [ price, setPrice ] = useState('');
@@ -88,7 +83,7 @@ const CreateFood = () => {
             await createFood(formData, setUploadProgress)
 
             toast.success("Food uploaded!");
-            navigate("/food-partner/" + account._id); // go to your store page to see the new food
+            navigate("/dashboard"); // go to the dashboard to see the new food
         } catch (err) {
             // show the message sent by the backend, or a default one
             setSubmitError(getErrorMessage(err));

@@ -39,7 +39,7 @@ const FoodPartnerLogin = () => {
 
       login(response.data.foodPartner, "partner"); // remember who is logged in
       toast.success("Welcome back!");
-      navigate("/create-food"); // Redirect to create food page after login
+      navigate("/dashboard"); // Redirect to the dashboard after login
     } catch (err) {
       // show the message sent by the backend, or a default one
       setError(getErrorMessage(err));

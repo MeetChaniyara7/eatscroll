@@ -9,6 +9,10 @@ const foodSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    // ImageKit's id for the video, needed to delete the file when the food is deleted
+    videoFileId: {
+        type: String
+    },
     description: {
         type: String,
     },

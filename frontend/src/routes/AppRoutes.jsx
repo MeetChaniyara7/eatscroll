@@ -15,6 +15,7 @@ import ProtectedRoute from '../components/ProtectedRoute';
 import GuestRoute from '../components/GuestRoute';
 import CreateFood from '../pages/food-partner/CreateFood';
 import Profile from '../pages/food-partner/Profile';
+import Dashboard from '../pages/food-partner/Dashboard';
 import { useAuth } from '../context/AuthContext';
 
 // a store page can be opened by anyone, so show the nav that matches who is logged in
@@ -47,6 +48,7 @@ const AllRoutes = () => {
                 <Route path="/saved" element={<ProtectedRoute role="user"><Saved /><BottomNav /></ProtectedRoute>} />
 
                 {/* food partner pages */}
+                <Route path="/dashboard" element={<ProtectedRoute role="partner"><Dashboard /><PartnerNav /></ProtectedRoute>} />
                 <Route path="/create-food" element={<ProtectedRoute role="partner"><CreateFood /><PartnerNav /></ProtectedRoute>} />
 
                 {/* public page */}

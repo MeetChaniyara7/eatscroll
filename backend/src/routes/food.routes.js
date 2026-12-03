@@ -30,6 +30,25 @@ router.post('/',
     foodController.createFood)
 
 
+/* GET /api/food/mine [protected, partner] - the partner's own foods (dashboard) */
+/* must be above the "/:id" routes, otherwise "mine" would be read as an id */
+router.get('/mine',
+    authMiddleware.authFoodPartnerMiddleware,
+    foodController.getMyFoods)
+
+
+/* PATCH /api/food/:id [protected, partner] - edit your own food */
+router.patch('/:id',
+    authMiddleware.authFoodPartnerMiddleware,
+    foodController.updateFood)
+
+
+/* DELETE /api/food/:id [protected, partner] - delete your own food */
+router.delete('/:id',
+    authMiddleware.authFoodPartnerMiddleware,
+    foodController.deleteFood)
+
+
 /* GET /api/food/ [protected] */
 router.get("/",
     authMiddleware.authUserMiddleware,

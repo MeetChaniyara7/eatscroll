@@ -54,7 +54,7 @@ const FoodPartnerRegister = () => {
       .then(response => {
         login(response.data.foodPartner, "partner"); // remember who is logged in
         toast.success("Partner account created!");
-        navigate("/create-food"); // Redirect to create food page after successful registration
+        navigate("/dashboard"); // Redirect to the dashboard after successful registration
       })
       .catch(err => {
         // show the message sent by the backend, or a default one

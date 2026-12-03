@@ -12,9 +12,15 @@ async function uploadFile(file, fileName) {
         fileName: fileName, // required
     })
 
-    return result; // Return the URL of the uploaded file
+    return result; // result.url is the file's link, result.fileId is needed to delete it later
+}
+
+// delete a file from ImageKit using the fileId we saved when uploading
+async function deleteFile(fileId) {
+    await imagekit.deleteFile(fileId)
 }
 
 module.exports = {
-    uploadFile
+    uploadFile,
+    deleteFile
 }

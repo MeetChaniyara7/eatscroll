@@ -12,7 +12,7 @@ const GuestRoute = ({ children }) => {
     }
 
     if (account) {
-        return <Navigate to={role === "partner" ? "/create-food" : "/feed"} replace />
+        return <Navigate to={role === "partner" ? "/dashboard" : "/feed"} replace />
     }
 
     return children
