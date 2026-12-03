@@ -1,0 +1,227 @@
+# eatscroll — Project Plan & Change Log
+
+This file tracks **what we plan to change** (phases) and **what has actually been changed** (change log).
+
+**Status:** 🟡 Planning — no changes started yet
+**Last updated:** 2026-12-03
+
+**How to use this file**
+- Tick a task `[x]` when it's done.
+- Every finished task also gets an entry in the **Change Log** at the bottom (date, phase, what changed, files touched).
+- Do not start a new phase until the current one is done and tested.
+
+**Legend:** `[ ]` todo · `[~]` in progress · `[x]` done · `BE` backend · `FE` frontend
+
+---
+
+## Coding Rules (apply to every phase)
+The code must stay **easy for a beginner to read**, in the **same style it is written in today**. This is a MERN project (MongoDB, Express, React, Node).
+
+**General**
+- Keep the existing folder structure and file naming (`*.controller.js`, `*.model.js`, `*.routes.js`, `*.middleware.js`, `pages/`, `components/`, `styles/`).
+- Do **not** reformat or restructure existing code that the task doesn't need to touch.
+- Plain JavaScript only — no TypeScript.
+- Prefer simple, readable code over clever code. No heavy abstractions, no design-pattern layers.
+- Add a short comment above anything non-obvious, in the same tone as existing comments (e.g. `/* POST /api/food/ [protected] */`).
+- Only add an npm package when the task really needs it; say why in the change log.
+
+**Backend style**
+- CommonJS: `require(...)` and `module.exports = { ... }`.
+- Controllers are named `async function name(req, res) { ... }` and exported together at the bottom.
+- Models: `const xModel = mongoose.model("x", xSchema)`.
+- Responses look like `res.status(200).json({ message: "...", data })`.
+- Validation: simple `if` checks that return `res.status(400).json({ message })` — no validation libraries.
+
+**Frontend style**
+- Functional components as arrow functions: `const Page = () => { ... }` with `export default Page`.
+- `useState` / `useEffect` / `axios` — no Redux, no React Query.
+- Plain CSS files in `src/styles/` using the variables in `theme.css` — no Tailwind, no CSS-in-JS. Avoid new inline styles.
+- One page per file in `src/pages/...`, reusable pieces in `src/components/`.
+
+**After every task**
+- Tick the task in this file and add a Change Log entry (what, why, files).
+- Make sure the backend starts and the frontend builds (`npm run build`) before marking a phase done.
+
+---
+
+## Phase overview
+
+| Phase | Name | Goal | Status |
+|---|---|---|---|
+| 0 | Project setup & hygiene | Clean repo, git, env config, dev scripts | ⬜ Not started |
+| 1 | Bug fixes & security | Make the existing app correct and safe | ⬜ Not started |
+| 2 | Frontend foundation | Shared API client, auth context, protected routes, toasts | ⬜ Not started |
+| 3 | UI redesign | Make it look like a real product | ⬜ Not started |
+| 4 | Core features | Comments, dashboard, search, infinite scroll, profiles, follow | ⬜ Not started |
+| 5 | Real-world features | Ordering + payments, notifications, geo-search, reviews | ⬜ Not started |
+| 6 | Engineering quality | Security hardening, tests, API docs, code structure | ⬜ Not started |
+| 7 | Deployment & presentation | Live demo, CI, README, resume-ready | ⬜ Not started |
+
+---
+
+## Phase 0 — Project setup & hygiene
+**Result after this phase:** Clean, version-controlled repo that runs with one command on any machine; no secrets or large videos committed.
+
+- [ ] Rename project folder from `Youtube-project-food-view` to `eatscroll`
+- [ ] `git init`, first commit of current code (baseline)
+- [ ] Root `.gitignore`: `.env`, `node_modules`, `dist`, `vdeos/`, `venv/`
+- [ ] Move the sample MP4s out of the repo (or into a `seed/` folder that is git-ignored)
+- [ ] BE: add `nodemon` + `"dev"` / `"start"` scripts to `backend/package.json`
+- [ ] BE: read `PORT` and `CLIENT_URL` (CORS origin) from `.env`; update `.env.example`
+- [ ] FE: add `frontend/.env.example` with `VITE_API_URL`
+- [ ] BE: `npm run seed` script — creates demo user, demo partner, sample dishes
+- [ ] Make `connectDB()` exit the process if Mongo fails to connect, and start the server only after it connects
+
+---
+
+## Phase 1 — Bug fixes & security
+**Result after this phase:** The existing features work correctly, errors are handled, and roles can't be mixed up.
+
+### Backend
+- [ ] Add `role` (`user` / `partner`) to the JWT payload
+- [ ] Auth middleware: check role; return 401 if account not found (fixes `null` crash in `createFood`)
+- [ ] JWT `expiresIn: '7d'`; cookie options `httpOnly`, `sameSite`, `secure` (in production)
+- [ ] Input validation with simple `if` checks (register, login, create food, valid ObjectId)
+- [ ] Global error-handling middleware + 404 route handler
+- [ ] Multer: `fileSize` limit + video-only `fileFilter`; rename upload field `"mama"` → `"video"`
+- [ ] Unique compound index `{ user, food }` on Like and Save models
+- [ ] `GET /api/food`: sort newest first + `populate('foodPartner', 'name')`
+- [ ] `GET /api/food/save`: return `200 []` instead of 404 when empty
+- [ ] Return 404 when liking/saving a food that doesn't exist
+- [ ] Partner profile route: allow both users and partners (or make it public)
+- [ ] Return `isLiked` / `isSaved` per item for the logged-in user
+- [ ] Add `timestamps` to Food and FoodPartner models
+- [ ] Logout routes: change `GET` → `POST`
+
+### Frontend
+- [ ] Wrap all API calls in `try/catch` and show error messages (login, register, upload)
+- [ ] Show food **name** in the reel (currently only description)
+- [ ] Like/save buttons show filled state when liked/saved
+- [ ] Saved page: remove the item from the list on unsave
+- [ ] Profile: fix `key={v._id}`, remove unused `use` import, replace fake stats with real ones (dishes, likes, saves), remove hardcoded Unsplash avatar
+- [ ] Hide comment button until comments exist (Phase 4)
+- [ ] Use `<Link>` instead of `<a href>` in login pages
+- [ ] Update `index.html` title and favicon
+
+---
+
+## Phase 2 — Frontend foundation
+**Result after this phase:** Login survives page refresh, pages are protected by role, and every action gives feedback.
+
+- [ ] Shared `src/api/client.js` axios instance using `VITE_API_URL` + `withCredentials`
+- [ ] Move all API calls into `src/api/*.js` (auth, food, partner)
+- [ ] BE: `GET /api/auth/me` endpoint (returns current user/partner + role)
+- [ ] `AuthContext` + `useAuth()` hook (user, role, login, logout, loading)
+- [ ] `ProtectedRoute` with role checks (user-only, partner-only)
+- [ ] Redirect logged-out users to login; redirect logged-in users away from auth pages
+- [ ] Logout button (user + partner)
+- [ ] Toast notifications (`sonner` or `react-hot-toast`)
+- [ ] Partner navigation (Dashboard / Upload / Profile)
+- [ ] 404 Not Found page
+
+---
+
+## Phase 3 — UI redesign
+**Result after this phase:** A polished, branded, responsive app that looks good in screenshots and demos.
+
+- [ ] Keep plain CSS: clean up `theme.css` variables and move existing inline styles into CSS files
+- [ ] Branding: logo, favicon, colour palette, font (Inter / Poppins)
+- [ ] Landing page for logged-out visitors (hero, phone mockup, "For Diners" / "For Restaurants")
+- [ ] Move feed to `/feed`
+- [ ] Reel redesign: restaurant avatar + name at top, dish name + price, "…more" description
+- [ ] Double-tap to like with heart animation
+- [ ] Tap to mute/unmute, video progress bar
+- [ ] Skeleton loaders for feed, saved, profile
+- [ ] Friendly empty states with illustration + call-to-action
+- [ ] Auth forms: field-level errors, show/hide password, password strength, loading spinner on submit
+- [ ] User/Partner segmented toggle on auth pages
+- [ ] Upload page: real upload progress bar, category / price / tags fields, character counter
+- [ ] Partner profile: cover image, avatar upload, real stats, Videos / About tabs, hover-preview grid
+- [ ] Desktop layout: centred reel column + sidebar nav
+- [ ] Dark / light theme toggle
+- [ ] Page transitions (`framer-motion`) + accessible focus styles
+
+---
+
+## Phase 4 — Core features
+**Result after this phase:** A full-featured social food discovery app.
+
+- [ ] **Comments:** `Comment` model, add/list/delete APIs, bottom-sheet comment drawer, `commentsCount`
+- [ ] **Food model additions:** `price`, `category`, `isVeg`, `tags`, `views`
+- [ ] **Partner dashboard:** list own dishes, edit, delete (also delete from ImageKit)
+- [ ] **Partner analytics:** views / likes / saves per dish with charts (`recharts`)
+- [ ] **Search:** MongoDB text index on dish + restaurant name; search page with debounce
+- [ ] **Filters:** category, veg/non-veg, price range
+- [ ] **Infinite scroll:** cursor-based pagination on feed
+- [ ] **User profile:** edit name + avatar, liked dishes, change password
+- [ ] **Follow restaurants:** Follow model, follower counts, "Following" vs "For You" feed tabs
+- [ ] **View tracking:** count a view after 3+ seconds of playback; "Trending" sort
+
+---
+
+## Phase 5 — Real-world features
+**Result after this phase:** An actual food ordering platform, not just a reels clone.
+
+- [ ] **Cart:** add dish to cart, quantity, cart page (single restaurant per order)
+- [ ] **Orders:** `Order` model, place order, order history for users
+- [ ] **Payments:** Razorpay test mode (create order, verify signature on backend)
+- [ ] **Partner orders page:** status flow Pending → Preparing → Out for delivery → Delivered
+- [ ] **Real-time notifications (Socket.io):** new order, order status updates, likes/comments
+- [ ] **Location:** partner location with `2dsphere` index; "Restaurants near me"
+- [ ] **Ratings & reviews:** per dish/restaurant, average rating shown
+- [ ] **Forgot password + email verification:** Nodemailer + time-limited tokens
+- [ ] **Google OAuth login**
+- [ ] **Admin panel:** approve partners, handle reported videos, ban users
+
+---
+
+## Phase 6 — Engineering quality
+**Result after this phase:** Code that holds up in a technical interview.
+
+- [ ] Tidy BE: remove duplicated code, keep same `controllers / models / routes / middlewares / services` folders
+- [ ] Security: `helmet`, `express-rate-limit` on auth routes, `express-mongo-sanitize`, CORS from env
+- [ ] Optimistic likes/saves on FE using plain `useState` (update UI first, roll back on error)
+- [ ] Backend tests: Jest + Supertest (auth, food, likes, orders)
+- [ ] Frontend tests: Vitest + React Testing Library (ReelFeed, auth forms)
+- [ ] Swagger API docs at `/api-docs`
+- [ ] ESLint + Prettier for both frontend and backend
+- [ ] Request logging (`morgan`)
+
+---
+
+## Phase 7 — Deployment & presentation
+**Result after this phase:** A live link you can put on your resume and LinkedIn.
+
+- [ ] MongoDB Atlas production database
+- [ ] Deploy backend (Render / Railway) and frontend (Vercel)
+- [ ] Production cookie / CORS config (cross-site cookies, HTTPS)
+- [ ] Dockerfile for backend + `docker-compose.yml` (api + mongo)
+- [ ] GitHub Actions: lint + tests on every push
+- [ ] README: live demo link, screenshots/GIF, features list, tech stack badges, architecture diagram, setup steps, demo login details
+- [ ] Short demo video (1–2 min)
+- [ ] Final resume bullet + LinkedIn post
+
+---
+
+## Change Log
+
+Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Planning: coding rules + phase prompts
+- What changed: Added the "Coding Rules" section, so the code stays beginner-friendly and in its current style. Swapped zod → simple `if` checks, Tailwind → plain CSS, removed TanStack Query and refresh tokens. Added `PHASE_PROMPTS.md` with one prompt per phase.
+- Why: User wants the code to stay readable for a beginner and in its existing format.
+- Files: `PROJECT_PLAN.md`, `PHASE_PROMPTS.md`
+
+**Entry format**
+```
+### YYYY-MM-DD — Phase X: <short title>
+- What changed: ...
+- Why: ...
+- Files: path/to/file.js, path/to/other.jsx
+- Notes / follow-ups: ...
+```
+
+### 2026-12-03 — Planning
+- What changed: Created this plan file after reviewing the full codebase. No code changes yet.
+- Why: To agree on scope and order before starting.
+- Files: `PROJECT_PLAN.md`
