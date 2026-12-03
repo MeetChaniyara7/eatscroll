@@ -7,13 +7,26 @@ const multer = require('multer');
 
 const upload = multer({
     storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 100 * 1024 * 1024 // max 100 MB per video
+    },
+    // only accept video files
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype.startsWith("video/")) {
+            cb(null, true)
+        } else {
+            const error = new Error("Only video files are allowed")
+            error.status = 400
+            cb(error)
+        }
+    }
 })
 
 
 /* POST /api/food/ [protected]*/
 router.post('/',
     authMiddleware.authFoodPartnerMiddleware,
-    upload.single("mama"),
+    upload.single("video"),
     foodController.createFood)
 
 

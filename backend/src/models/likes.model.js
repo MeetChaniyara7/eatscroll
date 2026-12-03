@@ -16,5 +16,8 @@ const likeSchema = new mongoose.Schema({
     timestamps: true
 })
 
+// a user can like the same food only once
+likeSchema.index({ user: 1, food: 1 }, { unique: true })
+
 const Like = mongoose.model('like', likeSchema);
 module.exports = Like;

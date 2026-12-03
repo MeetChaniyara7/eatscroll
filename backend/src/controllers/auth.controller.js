@@ -3,9 +3,45 @@ const foodPartnerModel = require("../models/foodpartner.model")
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+
+// same cookie settings for every login / register / logout
+const cookieOptions = {
+    httpOnly: true, // browser JavaScript can't read the cookie (protects against XSS)
+    sameSite: "lax", // cookie is not sent from other websites (protects against CSRF)
+    secure: process.env.NODE_ENV === "production", // only send over https in production
+    maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days, same as the token
+}
+
+// create a token that remembers who logged in and if they are a "user" or a "partner"
+function createToken(id, role) {
+    return jwt.sign({
+        id: id,
+        role: role
+    }, process.env.JWT_SECRET, { expiresIn: "7d" })
+}
+
+
 async function registerUser(req, res) {
 
     const { fullName, email, password } = req.body;
+
+    if (!fullName || !email || !password) {
+        return res.status(400).json({
+            message: "Full name, email and password are required"
+        })
+    }
+
+    if (!email.includes("@")) {
+        return res.status(400).json({
+            message: "Please enter a valid email"
+        })
+    }
+
+    if (password.length < 6) {
+        return res.status(400).json({
+            message: "Password must be at least 6 characters"
+        })
+    }
 
     const isUserAlreadyExists = await userModel.findOne({
         email
@@ -25,11 +61,9 @@ async function registerUser(req, res) {
         password: hashedPassword
     })
 
-    const token = jwt.sign({
-        id: user._id,
-    }, process.env.JWT_SECRET)
+    const token = createToken(user._id, "user")
 
-    res.cookie("token", token)
+    res.cookie("token", token, cookieOptions)
 
     res.status(201).json({
         message: "User registered successfully",
@@ -45,6 +79,12 @@ async function registerUser(req, res) {
 async function loginUser(req, res) {
 
     const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({
+            message: "Email and password are required"
+        })
+    }
 
     const user = await userModel.findOne({
         email
@@ -64,11 +104,9 @@ async function loginUser(req, res) {
         })
     }
 
-    const token = jwt.sign({
-        id: user._id,
-    }, process.env.JWT_SECRET)
+    const token = createToken(user._id, "user")
 
-    res.cookie("token", token)
+    res.cookie("token", token, cookieOptions)
 
     res.status(200).json({
         message: "User logged in successfully",
@@ -81,7 +119,7 @@ async function loginUser(req, res) {
 }
 
 function logoutUser(req, res) {
-    res.clearCookie("token");
+    res.clearCookie("token", cookieOptions);
     res.status(200).json({
         message: "User logged out successfully"
     });
@@ -91,6 +129,24 @@ function logoutUser(req, res) {
 async function registerFoodPartner(req, res) {
 
     const { name, email, password, phone, address, contactName } = req.body;
+
+    if (!name || !email || !password || !phone || !address || !contactName) {
+        return res.status(400).json({
+            message: "All fields are required"
+        })
+    }
+
+    if (!email.includes("@")) {
+        return res.status(400).json({
+            message: "Please enter a valid email"
+        })
+    }
+
+    if (password.length < 6) {
+        return res.status(400).json({
+            message: "Password must be at least 6 characters"
+        })
+    }
 
     const isAccountAlreadyExists = await foodPartnerModel.findOne({
         email
@@ -113,11 +169,9 @@ async function registerFoodPartner(req, res) {
         contactName
     })
 
-    const token = jwt.sign({
-        id: foodPartner._id,
-    }, process.env.JWT_SECRET)
+    const token = createToken(foodPartner._id, "partner")
 
-    res.cookie("token", token)
+    res.cookie("token", token, cookieOptions)
 
     res.status(201).json({
         message: "Food partner registered successfully",
@@ -137,6 +191,12 @@ async function loginFoodPartner(req, res) {
 
     const { email, password } = req.body;
 
+    if (!email || !password) {
+        return res.status(400).json({
+            message: "Email and password are required"
+        })
+    }
+
     const foodPartner = await foodPartnerModel.findOne({
         email
     })
@@ -155,11 +215,9 @@ async function loginFoodPartner(req, res) {
         })
     }
 
-    const token = jwt.sign({
-        id: foodPartner._id,
-    }, process.env.JWT_SECRET)
+    const token = createToken(foodPartner._id, "partner")
 
-    res.cookie("token", token)
+    res.cookie("token", token, cookieOptions)
 
     res.status(200).json({
         message: "Food partner logged in successfully",
@@ -172,7 +230,7 @@ async function loginFoodPartner(req, res) {
 }
 
 function logoutFoodPartner(req, res) {
-    res.clearCookie("token");
+    res.clearCookie("token", cookieOptions);
     res.status(200).json({
         message: "Food partner logged out successfully"
     });

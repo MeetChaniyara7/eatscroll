@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const foodModel = require('../models/food.model');
 const storageService = require('../services/storage.service');
 const likeModel = require("../models/likes.model")
@@ -6,6 +7,19 @@ const { v4: uuid } = require("uuid")
 
 
 async function createFood(req, res) {
+
+    if (!req.file) {
+        return res.status(400).json({
+            message: "Please upload a video"
+        })
+    }
+
+    if (!req.body.name || !req.body.name.trim()) {
+        return res.status(400).json({
+            message: "Food name is required"
+        })
+    }
+
     const fileUploadResult = await storageService.uploadFile(req.file.buffer, uuid())
 
     const foodItem = await foodModel.create({
@@ -23,10 +37,30 @@ async function createFood(req, res) {
 }
 
 async function getFoodItems(req, res) {
+
+    // newest first (_id contains the time it was created)
+    // populate replaces the foodPartner id with the partner's name
     const foodItems = await foodModel.find({})
+        .sort({ _id: -1 })
+        .populate('foodPartner', 'name')
+
+    // find what this user has liked and saved
+    const likes = await likeModel.find({ user: req.user._id })
+    const saves = await saveModel.find({ user: req.user._id })
+
+    const likedFoodIds = likes.map((like) => like.food.toString())
+    const savedFoodIds = saves.map((save) => save.food.toString())
+
+    // add isLiked and isSaved to every food item
+    const foodItemsWithStatus = foodItems.map((food) => ({
+        ...food.toObject(),
+        isLiked: likedFoodIds.includes(food._id.toString()),
+        isSaved: savedFoodIds.includes(food._id.toString())
+    }))
+
     res.status(200).json({
         message: "Food items fetched successfully",
-        foodItems
+        foodItems: foodItemsWithStatus
     })
 }
 
@@ -34,6 +68,20 @@ async function getFoodItems(req, res) {
 async function likeFood(req, res) {
     const { foodId } = req.body;
     const user = req.user;
+
+    if (!mongoose.Types.ObjectId.isValid(foodId)) {
+        return res.status(400).json({
+            message: "Invalid food id"
+        })
+    }
+
+    const food = await foodModel.findById(foodId)
+
+    if (!food) {
+        return res.status(404).json({
+            message: "Food not found"
+        })
+    }
 
     const isAlreadyLiked = await likeModel.findOne({
         user: user._id,
@@ -76,6 +124,20 @@ async function saveFood(req, res) {
     const { foodId } = req.body;
     const user = req.user;
 
+    if (!mongoose.Types.ObjectId.isValid(foodId)) {
+        return res.status(400).json({
+            message: "Invalid food id"
+        })
+    }
+
+    const food = await foodModel.findById(foodId)
+
+    if (!food) {
+        return res.status(404).json({
+            message: "Food not found"
+        })
+    }
+
     const isAlreadySaved = await saveModel.findOne({
         user: user._id,
         food: foodId
@@ -116,15 +178,21 @@ async function getSaveFood(req, res) {
 
     const user = req.user;
 
-    const savedFoods = await saveModel.find({ user: user._id }).populate('food');
+    // populate the food, and inside it the food partner's name
+    const savedFoods = await saveModel.find({ user: user._id })
+        .sort({ _id: -1 })
+        .populate({
+            path: 'food',
+            populate: { path: 'foodPartner', select: 'name' }
+        });
 
-    if (!savedFoods || savedFoods.length === 0) {
-        return res.status(404).json({ message: "No saved foods found" });
-    }
+    // skip saves whose food was deleted
+    const savedFoodsThatExist = savedFoods.filter((save) => save.food !== null)
 
+    // an empty list is not an error, so always send 200
     res.status(200).json({
         message: "Saved foods retrieved successfully",
-        savedFoods
+        savedFoods: savedFoodsThatExist
     });
 
 }

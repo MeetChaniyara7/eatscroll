@@ -1,13 +1,11 @@
 const express = require('express');
 const foodPartnerController = require("../controllers/food-partner.controller");
-const authMiddleware = require("../middlewares/auth.middleware");
 
 const router = express.Router();
 
 
-/* /api/food-partner/:id */
+/* GET /api/food-partner/:id [public] - anyone can see a restaurant's profile */
 router.get("/:id",
-    authMiddleware.authUserMiddleware,
     foodPartnerController.getFoodPartnerById)
 
 module.exports = router;
