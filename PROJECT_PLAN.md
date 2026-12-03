@@ -146,7 +146,7 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Phase 4 — Core features
 **Result after this phase:** A full-featured social food discovery app.
 
-- [ ] **Comments:** `Comment` model, add/list/delete APIs, bottom-sheet comment drawer, `commentsCount`
+- [x] **Comments:** `Comment` model, add/list/delete APIs, bottom-sheet comment drawer, `commentsCount`
 - [x] **Food model additions:** `price`, `category`, `isVeg`, `tags`, `views`
 - [ ] **Partner dashboard:** list own dishes, edit, delete (also delete from ImageKit)
 - [ ] **Partner analytics:** views / likes / saves per dish with charts (`recharts`)
@@ -207,6 +207,12 @@ The code must stay **easy for a beginner to read**, in the **same style it is wr
 ## Change Log
 
 Add newest entries at the top. One entry per completed task or group of related tasks.
+
+### 2026-12-03 — Phase 4.2: Comments
+- What changed: New `comment.model.js` (user, food, text ≤ 300, index on food + date), `comment.controller.js` (`getComments`, `addComment`, `deleteComment` — only your own) and `comment.routes.js` mounted at `/api/comments`. Food gets `commentsCount`. Frontend: `api/comment.js`, `utils/timeAgo.js`, new `CommentsDrawer` bottom sheet (list, add, delete own, Escape / backdrop to close); comment button is back on every reel.
+- New endpoints: `GET /api/comments/:foodId` (public), `POST /api/comments/:foodId` (user), `DELETE /api/comments/:commentId` (user, own).
+- Files: `backend/src/models/comment.model.js`, `backend/src/controllers/comment.controller.js`, `backend/src/routes/comment.routes.js`, `backend/src/models/food.model.js`, `backend/src/app.js`, `frontend/src/api/comment.js`, `frontend/src/utils/timeAgo.js`, `frontend/src/components/CommentsDrawer.jsx`, `frontend/src/styles/comments-drawer.css`, `frontend/src/components/ReelItem.jsx`, `frontend/src/pages/general/Saved.jsx`, `frontend/src/styles/reels.css`
+- Tested (curl, 10/10): empty list, 401 without login, 400 empty text, 403 for partner, add + count +1, list with user name, 403 deleting someone else's comment, delete own + count back to 0. Build + lint clean.
 
 ### 2026-12-03 — Phase 4.1: Food model additions
 - What changed: Food model gets `isVeg` (true / false / not set) and `views` (default 0). `price`, `category`, `tags` were already added in Phase 3. `createFood` saves `isVeg`. Upload form has a Veg / Non-veg switch; reels show the green / red veg mark next to the dish name. Seed dishes have `isVeg` and some starting `views`.

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import CommentsDrawer from './CommentsDrawer'
 
 // descriptions longer than this get a "...more" button
 const SHORT_DESCRIPTION_LENGTH = 80
@@ -15,6 +16,8 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
   const [ showHeart, setShowHeart ] = useState(false)     // big heart after double tap
   const [ showSoundIcon, setShowSoundIcon ] = useState(false)
   const [ isExpanded, setIsExpanded ] = useState(false)   // full description shown?
+  const [ isCommentsOpen, setIsCommentsOpen ] = useState(false)
+  const [ commentsCount, setCommentsCount ] = useState(item.commentsCount ?? 0)
 
   const lastTapTime = useRef(0)
   const singleTapTimer = useRef(null)
@@ -134,7 +137,14 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
             <div className="reel-action__count">{item.savesCount ?? 0}</div>
           </div>
 
-          {/* comments button will come back in Phase 4 when comments are built */}
+          <div className="reel-action-group">
+            <button className="reel-action" onClick={() => setIsCommentsOpen(true)} aria-label="Comments">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+              </svg>
+            </button>
+            <div className="reel-action__count">{commentsCount}</div>
+          </div>
         </div>
 
         {/* bottom: dish name, price, description, visit store */}
@@ -165,6 +175,14 @@ const ReelItem = ({ item, isMuted, onToggleMute, onLike, onSave, videoRef }) => 
           )}
         </div>
       </div>
+
+      {isCommentsOpen && (
+        <CommentsDrawer
+          foodId={item._id}
+          onClose={() => setIsCommentsOpen(false)}
+          onCountChange={(change) => setCommentsCount((count) => count + change)}
+        />
+      )}
 
       {/* thin bar showing how much of the video has played */}
       <div className="reel-progress" aria-hidden="true">

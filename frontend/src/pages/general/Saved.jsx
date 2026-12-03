@@ -22,6 +22,7 @@ const Saved = () => {
                     isVeg: item.food.isVeg,
                     likeCount: item.food.likeCount,
                     savesCount: item.food.savesCount,
+                    commentsCount: item.food.commentsCount,
                     isSaved: true, // everything on this page is saved
                     foodPartner: item.food.foodPartner,
                 }))

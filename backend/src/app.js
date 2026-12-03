@@ -4,6 +4,7 @@ const cookieParser = require('cookie-parser');
 const authRoutes = require('./routes/auth.routes');
 const foodRoutes = require('./routes/food.routes');
 const foodPartnerRoutes = require('./routes/food-partner.routes');
+const commentRoutes = require('./routes/comment.routes');
 const cors = require('cors');
 const { notFoundMiddleware, errorMiddleware } = require('./middlewares/error.middleware');
 
@@ -22,6 +23,7 @@ app.get("/", (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/food', foodRoutes);
 app.use('/api/food-partner', foodPartnerRoutes);
+app.use('/api/comments', commentRoutes);
 
 // these two must stay at the end, after all routes
 app.use(notFoundMiddleware);
